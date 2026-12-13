@@ -17,13 +17,15 @@ def render(stats):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("folder", type=Path, nargs="?", default=Path("last year data"))
+    parser.add_argument("folder", type=Path, nargs="?", default=Path("data"))
     parser.add_argument("--no-open", action="store_true")
     parser.add_argument("--names", action="store_true", help="Include top DM display names")
     parser.add_argument("--story-audio", action="store_true",
                         help="Match music-tagged stories locally with FFmpeg and NumPy")
     args = parser.parse_args()
     try:
+        if not args.folder.is_dir():
+            parser.error(f"Folder '{args.folder}' missing. Extract the Instagram JSON export into data first.")
         stats = analyze(args.folder, names=args.names, story_audio=args.story_audio)
         if args.story_audio and not stats.get("tracks"):
             print("No tagged audio available. Using the built-in soundtrack.")

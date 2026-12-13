@@ -1,96 +1,176 @@
-# Insta Wrapped · Rewind
+# Rewind · Your Instagram Wrapped
 
-Turn a year of Instagram activity into an animated, offline story. Find your busiest hour, guess your most-used emoji and see how many times “jaja” made it into your DMs.
+Turn your Instagram download into an animated year in review. See your longest posting streak, meet your most trusted meme recipients and try to guess your favorite emoji. At the end, save a vertical recap for Stories.
 
-The generator runs on Python 3.10+ with **zero required third-party dependencies**. The result is one self-contained HTML file with original SVG illustrations and an optional Web Audio soundtrack. No server, login, tracking or API key is required.
+**Already made your Wrapped?** Open the `output` folder and double-click `index.html`. Your browser can play the whole recap offline.
 
-## Get the data
+**Making one for the first time?** You need a computer, an Instagram download in JSON format and Python 3.10 or newer. You can use the Windows launcher or ask a local coding assistant to run the project. The basic version needs no other software.
 
-1. From Instagram's Accounts Center, export one profile to your device. Choose **JSON**, select **Last year** or a custom period and use the lowest available media quality. HTML exports are unsupported.
-2. Choose the categories below for the chapters you want. Labels vary by export version. Skip Messages if you prefer to keep conversations out of the analysis.
-3. Extract your ZIP into `last year data/` next to `run.py`. Keep only one export in that folder. Duplicate copies will inflate counts. If the archive is split into parts, merge the directory trees first.
+> **Keep your export private.** Instagram downloads can include conversations, photos and account information. Keep them on your computer. Rewind never asks for your Instagram password. Never upload the export to GitHub, a chat or a public website.
 
-| Category | What it unlocks |
+## 1. Get the project
+
+1. On the GitHub page, click **Code → Download ZIP**.
+2. Extract that ZIP. On Windows, right-click it and choose **Extract All**. On a Mac, double-click the ZIP.
+3. Open the extracted folder until you see `run.py`, `Start Rewind.cmd` and the `rewind` folder together. This is the **project folder**.
+4. Create a new folder here called **data**. The Windows launcher can also create it for you.
+
+## 2. Request your Instagram download
+
+In Instagram, open your profile menu and look for **Accounts Center → Your information and permissions → Export your information**. The wording may vary by app version.
+
+1. Create an export for **one Instagram profile** and choose the option to export to your device.
+2. Select **Last year** or enter the dates you want. A partial year works too.
+3. Set the format to **JSON**. These are files the app can read directly. An HTML export will not work.
+4. Select the categories you want from the table. Low media quality is sufficient. Select all six for the widest coverage.
+5. Request the export. When Instagram says it is ready, download all ZIP parts to your computer.
+
+| Select in Instagram | What it adds |
 | --- | --- |
-| Likes and Story interactions | Post likes and story hearts |
-| Saved and Comments | Bookmarks and comments on posts and reels |
-| Media | Published stories and posts with media |
-| Messages | Chat volume, outgoing shares, voice clips, laughs and the emoji quiz |
+| Likes | Hearts on posts |
+| Story interactions | Hearts on stories |
+| Saved | Bookmarks |
+| Comments | Comments on posts and reels |
+| Media | Your published stories, posts, posting streak and possible soundtrack clips |
+| Messages | Chat rankings, shares, voice notes, typed laughs and the emoji quiz |
 
-At least one supported dated record is required. Unavailable chapters are skipped. To reproduce the full experience, select all the rows. Some exports include private attachments alongside JSON. Only the optional story soundtrack reads media files.
+You can skip Messages if you prefer to leave your inbox out. You can leave Ads and topics, contacts, location and login records unchecked. The app needs at least one supported record with a date.
 
-## Run
+## 3. Put your data in the right place
 
-From the project directory on Windows, run
+Extract the **Instagram ZIP** into **data**. Keep the original folders and their contents together. The app looks inside nested folders automatically. If you received several parts, combine them under the same `data` folder while preserving their structure. Keep only one copy of each file.
+
+A typical project looks like this. Your download may have additional folders.
+
+```text
+Rewind/
+├── Start Rewind.cmd
+├── run.py
+├── rewind/
+├── data/
+│   └── your_instagram_activity/
+│       ├── likes/
+│       ├── media/
+│       └── messages/
+└── output/                 created after your first run
+    └── index.html          open this to play your Wrapped
+```
+
+If you only see a ZIP inside `data`, extract it first. If the export contains files ending in `.html` instead of `.json`, request a new download in JSON format.
+
+## 4. Make your Wrapped
+
+Pick **one** of the following methods.
+
+### Windows · Double-click
+
+1. Install [Python for Windows](https://www.python.org/downloads/) if needed. Choose a current Python 3 release. If the installer offers **Add Python to PATH**, tick it.
+2. Double-click **Start Rewind.cmd**. Windows may hide the `.cmd` extension.
+3. Press **Y** to show the names of people in your private rankings, or **N** for anonymous labels.
+4. Press **Y** to try music from your stories, or **N** for the built-in soundtrack. Story music needs the optional tools below. You can still pick a song from your computer without them.
+5. Leave the window open while Rewind works. Your browser opens automatically. If it does not, open **output → index.html**.
+
+### Ask a coding assistant on your computer
+
+Open the **project folder** in a desktop coding assistant with permission to run local commands, such as Codex. Paste this request into the assistant. You do not need to attach the ZIP or paste any private records.
+
+```text
+Run Rewind from this project folder. My extracted Instagram export is
+in data/. Check for Python 3.10 or newer. Ask me whether I want names
+and story audio. Use run.py with the options I choose. If music tools
+are missing, explain the optional installation or use the built-in beat.
+Run the generator locally. Do not read private messages into the chat,
+upload my data, change the source code, commit files or publish anything.
+Verify that output/index.html was created and give me a link to open it.
+```
+
+An assistant needs access to your computer to do this. Use a tool you trust and review its file permissions. A chat without local access cannot run the project on your computer.
+
+### Mac, Linux or Windows · Run one command
+
+Install [Python](https://www.python.org/downloads/) if needed. Open a terminal in the project folder. On Windows you can type `powershell` in the folder's address bar and press Enter. On macOS open Terminal, type `cd ` with a trailing space, drag the project folder into the window and press Return.
+
+**Mac or Linux**
+
+```sh
+python3 run.py
+```
+
+**Windows**
 
 ```powershell
 py -3 run.py
 ```
 
-On macOS or Linux, use `python3 run.py`. If your interpreter is named `python`, these commands also work.
+These commands use anonymous labels and the built-in music option. Add `--names` to show display names. Add `--story-audio` for story clips. Add `--no-open` to create the file without opening a browser.
 
-```sh
-python run.py
-python run.py "path/to/extracted export" --no-open
-python -m rewind --help
+## 5. Play, choose music and save a Story
+
+- **Play my year** starts the recap. If your device requests reduced motion, the cover starts still. **Play with animations** opts in. Use the sparkle button to turn motion off again.
+- **Choose music** appears immediately after the cover. The **♫** button opens the same menu at any time. Closing it resumes a running slideshow.
+- **Auto mix** changes clips every two or three chapters. Select a clip by date to loop it or choose an audio file on your device. A local file selection lasts for the current browser tab.
+- Use the arrows, swipe or select a progress segment to move. The grid opens all chapters. The play button pauses or resumes the slideshow.
+- In **In the DMs**, switch between **All messages** and **Sent by you**.
+- The download arrow saves a **1080 × 1920 PNG** of the current chapter. This is a still image without music or controls. Review any names before posting it. The final screen has a compact recap with no names.
+- **Replay** starts over. To revisit later, open `output/index.html` directly.
+
+**Next year**, move the old export out of `data` before extracting the new one. Save a private copy of the old HTML first if you want to keep it. Running Rewind again replaces `output/index.html`.
+
+## Optional · Use audio from your stories
+
+Skip this section for the built-in beat or a song from your device. For embedded story clips, install [FFmpeg](https://ffmpeg.org/download.html) with MP3 support. Open a new terminal and run `ffmpeg -version`. If you see a version number, the program is available. Then run the following commands in the project folder. These install NumPy in an isolated folder called `.venv`.
+
+**Windows**
+
+```powershell
+py -3 -m venv .venv
+.venv\Scripts\python.exe -m pip install ".[audio]"
+.venv\Scripts\python.exe run.py --names --story-audio
 ```
 
-Each run replaces `output/index.html`. Open that file directly in a modern browser. To install the optional command in a virtual environment, use `python -m pip install .` and run `insta-rewind` from the folder containing your export directory. Packaging uses setuptools.
-
-**Play my year** starts the slideshow. Swipe, use the left and right arrow keys, or select a progress segment. The grid opens the chapter list. Use the play control to pause or resume and **Sound off** to enable music. With reduced motion enabled on your device, the cover starts still. Choose **Play with animations** to opt in, or browse manually with the arrows. The sparkle button switches motion on and off.
-
-## Personalize your recap
-
-Use the download arrow to save the current chapter as a 1080 × 1920 PNG. It pauses playback and creates a portrait layout without controls. A PNG contains no animation or audio. Check names before posting.
-
-Use **Choose music** immediately after the cover or open **♫** from any chapter. Closing the picker resumes a running slideshow. A local song plays in the current tab only. To include the top display names and a portable soundtrack from the export, install FFmpeg with MP3 encoding support on your PATH, then run
+**Mac or Linux**
 
 ```sh
-python -m pip install ".[audio]"
-python run.py "last year data" --names --story-audio
+python3 -m venv .venv
+.venv/bin/python -m pip install ".[audio]"
+.venv/bin/python run.py --names --story-audio
 ```
 
-Both flags are independent. Omit both for an anonymous report with the original synthesized soundtrack. Regenerating the report replaces any previous personalized version.
+Remove `--names` to keep rankings anonymous. Installing tools requires internet access. The analysis runs locally. The Windows launcher uses the project virtual environment when available.
 
-- **In the DMs** ranks chats by sent and received messages combined, including groups. **Your posting streak** counts consecutive local dates with a story or a media post. Several posts on one day count once. The earliest run wins ties.
-- **Sent by you** switches the same chart to outgoing one-to-one messages. Voice notes get their own chapter when present, with different punchlines at 5, 30 and 100 clips. Inbox overload needs at least 100 messages in one day. After hours needs 100 actions from midnight to 5 AM and at least 15% of all actions in that window. **Gossip & Meme Partners** counts outgoing messages with a share object. Group chats, incoming shares and pasted text links are excluded from these rankings. Share type and topic are unknown. Without names the labels are local to each ranking.
-- Explicit song titles or nested music titles are counted once per story when present. Story captions never serve as titles. Genres can overlap. Some exports provide genres only.
-- With `--story-audio`, the optional NumPy and FFmpeg pipeline compares the first 30 seconds of locally available music-tagged MP4/MOV stories of at least six seconds. It looks for aligned frequency patterns lasting at least five seconds among clips with a common tag. Different passages of a song can be missed, and similar clips may be grouped together. No audio is uploaded for identification.
-- The player includes up to ten music-tagged clips. Repeated clips take priority and single-use clips fill any remaining slots at random. Each excerpt lasts up to 22 seconds and may include background voices. Only explicit song titles appear in the song chart. The player lists clips by story dates. Auto mix crossfades every two chapters, keeping an odd final chapter with the preceding pair. More frequent clips play first, with ties shuffled each time the page opens. Going back restores the clip for that chapter. Select a date or local file to loop it across chapters and choose Auto mix to follow the recap again. Clip matches cannot establish your most-used song across all stories.
-- Missing audio tools or media leave the built-in beat and local file picker available. For accurate attribution use one profile per export and preserve its original directory layout.
+The exported videos must still be in their original locations. The generator checks music-tagged MP4 and MOV stories of at least six seconds. It compares the first 30 seconds and looks for five seconds of matching sound in clips with a common tag. It includes up to ten clips of at most 22 seconds each. Repeated clips come first, with random choices for ties and unused slots. Clips can include background voices.
 
-## How to read the numbers
+Audio matching is approximate. Different sections of a song can be missed. Only explicit song titles appear in the song ranking. No recordings or acoustic fingerprints are sent to an identification service.
 
-- The story uses the full input period. The cover shows the earliest and latest supported activity or message dates, with the ending year on the record. A rolling year can touch 366 calendar dates. A non-blocking note appears if the first date is earlier than October 1 of the year before the ending year. Partial years are fine. The recap keeps all dates. Dates and hours use the computer's local time zone at generation.
-- Recorded actions sum exported post likes, story likes, saves, comments, stories, posts with media and inferred outgoing messages. A share inside a message counts once. A carousel counts as one post. Metadata-only post records are skipped. Views and incoming messages do not extend a streak.
-- The busiest hour combines the same clock hour across all dates. Night covers midnight to 04:59. These counts cannot measure screen time.
-- Each chat folder is one thread. All numbered message files contribute to the total, including group chats and possible system events. The unique display name appearing in the most thread participant lists is assumed to be yours if present in at least two threads. Ties disable outgoing attribution. Changed or duplicate display names can affect it.
-- A share is a message with a share field. Laughs count outgoing non-share messages with at least two consecutive “ja” or “ha” syllables, ignoring case. Emoji counts use individual Unicode symbols in the same messages. Composite emoji can split into multiple symbols. A quiz needs three distinct symbols and a unique winner.
-- Video and ad view histories are ignored. You can leave Ads and topics unchecked.
+## If something goes wrong
 
-## Privacy and GitHub
+| What you see | What to try |
+| --- | --- |
+| Python is missing | Install Python 3.10 or newer, close the terminal and reopen it. |
+| Folder missing or no supported records | Check that `data` is beside `run.py`, contains extracted JSON files and includes a supported category. |
+| No names | Run again with names enabled. If the owner cannot be inferred, labels stay anonymous. |
+| No story music | Check FFmpeg, NumPy and the original video files. Some exports have no music tags. Choose a local song with **♫**. |
+| Fewer chapters than expected | Chapters depend on your categories and activity. Some need a clear winner or enough records. |
+| Unexpectedly large numbers | Check for duplicate exports, overlapping downloads or multiple profiles in `data`. |
+| Old results | Run Rewind again and reload the browser tab. Check that you opened the new `output/index.html`. |
 
-The generated page contains personal statistics. Keep it private. Raw conversations and source links are excluded. With the optional flags, the HTML contains display names and embedded sound clips. The browser uses embedded assets and a restrictive content security policy.
+## What the numbers mean
 
-Git ignores everything except explicitly reviewed source paths. Keep exports, generated pages, screenshots and credentials outside version control. Avoid force-adding files or uploading the working directory as a ZIP. Before publishing, run
+- **Dates.** The ending year comes from the latest supported record. Dates use your computer's time zone. A warning appears if the first date is earlier than October 1 of the preceding year. All dates are kept. A rolling year can touch 366 calendar dates.
+- **Activity and posting.** Actions include likes, saves, comments, stories, posts with media and inferred outgoing messages. Views and incoming messages do not extend your active streak. A posting day needs a story or media post. Several posts on the same day count once. These numbers cannot measure screen time.
+- **Chats.** Each conversation folder counts as a thread. All messages includes both directions and groups. Sent by you and Gossip & Meme Partners rank one-to-one chats. A share needs an exported share object. The app infers your identity from the most frequent participant across at least two conversations. A tie disables outgoing attribution. Duplicate or changed names can affect results.
+- **Humor and highlights.** Typed laughs need two consecutive “ja” or “ha” syllables. Emoji counts use individual symbols in outgoing text without shares. The quiz needs three symbols and a clear winner. Voice-note jokes vary with the count. Inbox overload needs 100 messages on one day. After hours needs at least 100 actions between midnight and 5 AM and at least 15% of all actions. The closing card selects up to four available highlights. Jokes are playful interpretations.
+
+## For contributors
+
+Only explicitly reviewed source paths are allowed by `.gitignore`. Keep exports, generated pages, screenshots and credentials private. The HTML can include personal names and audio. Never publish the entire working folder. Check the following before a commit. The second command should print nothing.
 
 ```sh
 git status --short --untracked-files=all
-git ls-files -- "last year data" output .venv
+git ls-files -- data output .venv
 git diff --cached
 ```
 
-The second command should print nothing. Ignore rules cannot protect files already tracked.
-
-## Development
-
-`rewind/stats.py` reads JSON and computes aggregates. `rewind/__main__.py` builds the HTML from the HTML, CSS and JavaScript in `rewind/`. `music.py` handles audio matching, `art.js` draws charts, `player.js` handles playback and `export.js` creates portrait images. Regenerate the page after editing.
-
-```sh
-python -m unittest discover -v
-node --check rewind/story.js
-```
-
-GitHub Actions runs synthetic tests, JavaScript syntax checks and Git exclusion checks. For the optional browser test, generate a report, install Playwright for Node locally with `npm install --no-save --package-lock=false playwright`, run `npx playwright install chromium`, then run `node tests/browser.cjs`. Set `BROWSER_CHANNEL=msedge` to use installed Edge instead of downloading Chromium.
+Python tests use synthetic records. Run `python -m unittest discover -v`. GitHub Actions also checks JavaScript syntax and ignored files. For optional browser tests, generate a report, install Playwright with `npm install --no-save --package-lock=false playwright`, run `npx playwright install chromium`, then `node tests/browser.cjs`. Set `BROWSER_CHANNEL=msedge` to use installed Edge.
 
 Independent project. Unaffiliated with Instagram, Meta or Spotify.

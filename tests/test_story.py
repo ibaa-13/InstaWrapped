@@ -96,3 +96,18 @@ class StoryTests(unittest.TestCase):
             report = analyze(self.root)
             self.assertEqual(report["year"], 2030)
             self.assertEqual(report["wideRange"], warning)
+
+    def test_default_data_folder(self):
+        import os
+        from unittest.mock import patch
+        from rewind.__main__ import main
+
+        self.put("data/export/stories.json", {"ig_stories": [{"creation_timestamp": self.stamp}]})
+        previous = Path.cwd()
+        try:
+            os.chdir(self.root)
+            with patch("sys.argv", ["run.py", "--no-open"]):
+                main()
+            self.assertTrue(Path("output/index.html").is_file())
+        finally:
+            os.chdir(previous)

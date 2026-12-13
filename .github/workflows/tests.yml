@@ -18,6 +18,6 @@ jobs:
       - run: python -m unittest discover -v
       - run: for file in rewind/*.js tests/browser.cjs; do node --check "$file" || exit 1; done
       - run: |
-          for file in "last year data/a.json" output/index.html backup.zip .env; do
+          for file in "data/a.json" output/index.html backup.zip .env; do
             git check-ignore -q "$file" || exit 1
           done
