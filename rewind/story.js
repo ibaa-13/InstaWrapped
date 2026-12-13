@@ -4,6 +4,7 @@ const num = n => n.toLocaleString('en-US');
 const date = s => new Date(s+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
 const range = ([a,b]) => date(a)+(a===b?'':' – '+date(b));
 const year = String(d.year);
+const repository='github.com/ibaa-13/InstaWrapped';
 const ink='#141313', pink='#ff79ba', lime='#d6fe46', cream='#fff9e9', blue='#95baff', orange='#ff6637';
 const loop = (n,f) => Array.from({length:n},(_,i)=>f(i)).join('');
 const circle = (x,y,r,c=ink) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
@@ -132,7 +133,10 @@ function finale(page){
       <h2>${page.line}</h2><p>${page.sub}</p>
     </div>
     <div class="art" aria-hidden="true"><svg viewBox="0 0 600 600" fill="${ink}">${page.art}</svg></div>
-    ${sides[1]}<button class="cta">Replay <b>↻</b></button></article>`;
+    ${sides[1]}<div class="finalActions">
+      <button class="cta">Replay <b>↻</b></button>
+      <a href="https://${repository}" target="_blank" rel="noopener noreferrer">${repository} ↗</a>
+    </div></article>`;
 }
 
 const main=$('main'), menu=$('dialog'), auto=$('#auto');

@@ -22,6 +22,10 @@ const path = require('node:path');
         for (let i=0; i<pages.length; i++) {
           show(i);
           const copy = box('.copy'), art = box('.art');
+          if(i===pages.length-1){
+            const link=box('.finalActions a');
+            if(link.left<0||link.right>innerWidth||link.bottom>box('footer').top)failures.push('repo');
+          }
           if (copy.top < box('header').bottom-3 || copy.bottom > box('footer').top+3 ||
               (copy.bottom>art.top+15 && copy.right>art.left+60)) failures.push(i);
         }
@@ -40,6 +44,12 @@ const path = require('node:path');
 
     const results=await page.evaluate(async()=>{
       const sizes=[];
+      const proto=CanvasRenderingContext2D.prototype, original=proto.fillText;
+      let credits=0;
+      proto.fillText=function(value,x,y,...args){
+        if(value==='github.com/ibaa-13/InstaWrapped'&&x===540&&y>1600&&y<1750)credits++;
+        return original.call(this,value,x,y,...args);
+      };
       for(let i=0;i<pages.length;i++){
         show(i);
         const image=await createImageBitmap(await storyPNG());
@@ -47,6 +57,8 @@ const path = require('node:path');
         image.close();
       }
       show(0);
+      proto.fillText=original;
+      if(credits!==pages.length)throw Error('Missing repository on a PNG');
       return sizes;
     });
     assert.ok(results.every(([w,h])=>w===1080&&h===1920));
@@ -152,6 +164,7 @@ const path = require('node:path');
     await page.click('#list button:last-child');
     assert.equal(await page.locator('main .cta').innerText().then(t=>t.startsWith('Replay')),true);
     await page.waitForTimeout(2300);
+    assert.equal(await page.locator('main .finalActions a').getAttribute('href'),'https://github.com/ibaa-13/InstaWrapped');
     assert.ok(await page.locator('main .stat').count()>0);
     assert.equal(await page.locator('main h2').textContent(),'Stop doomscrolling.');
     if(process.env.PREVIEW){

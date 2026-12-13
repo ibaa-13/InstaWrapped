@@ -111,7 +111,7 @@ These commands use anonymous labels and the built-in music option. Add `--names`
 - **Auto mix** changes clips every two or three chapters. Select a clip by date to loop it or choose an audio file on your device. A local file selection lasts for the current browser tab.
 - Use the arrows, swipe or select a progress segment to move. The grid opens all chapters. The play button pauses or resumes the slideshow.
 - In **In the DMs**, switch between **All messages** and **Sent by you**.
-- The download arrow saves a **1080 × 1920 PNG** of the current chapter. This is a still image without music or controls. Review any names before posting it. The final screen has a compact recap with no names.
+- The download arrow saves a **1080 × 1920 PNG** of the current chapter. This is a still image without music or controls. Review any names before posting it. The final screen has a compact recap without chat names and a link to [the project](https://github.com/ibaa-13/InstaWrapped). Every PNG includes the repository address at the bottom.
 - **Replay** starts over. To revisit later, open `output/index.html` directly.
 
 **Next year**, move the old export out of `data` before extracting the new one. Save a private copy of the old HTML first if you want to keep it. Running Rewind again replaces `output/index.html`.

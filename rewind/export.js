@@ -1,6 +1,6 @@
 // Draw a separate portrait composition. Keep buttons and browser chrome out.
 async function storyPNG() {
-  const page=pages[index], cover=index===0;
+  const chapter=index, page=pages[chapter], cover=chapter===0;
   const svg=$('.art svg').cloneNode(true);
   svg.style.removeProperty('transform');
   svg.setAttribute('xmlns','http://www.w3.org/2000/svg');
@@ -35,7 +35,14 @@ async function storyPNG() {
     if(line)text(line,y,size,weight);
     return y;
   }
-  if(index===pages.length-1){
+  function finish(caption,night=false){
+    c.fillStyle=night?cream:ink;
+    text(caption,1668,29,700);
+    c.fillStyle=night?lime:ink;
+    text(repository,1725,41,800);
+    return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject()));
+  }
+  if(chapter===pages.length-1){
     c.fillStyle=lime;
     text('◀◀  REWIND    /    '+year,166,40);
     text('THAT’S A WRAP',268,42,700);
@@ -47,12 +54,11 @@ async function storyPNG() {
     c.drawImage(image,157,538,766,766);
     recap.forEach(([value,label],i)=>{
       const x=recap.length===1?540:297+(i%2)*486;
-      const y=1415+Math.floor(i/2)*166;
+      const y=1395+Math.floor(i/2)*150;
       c.fillStyle=lime;c.font='900 92px Arial';c.fillText(value,x,y,450);
       c.fillStyle=cream;c.font='bold 32px Arial';c.fillText(label.toUpperCase(),x,y+44,450);
     });
-    c.fillStyle=cream;text(range([d.start,d.end]),1750,33,700);
-    return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject()));
+    return finish(range([d.start,d.end]),true);
   }
   text('◀◀  REWIND    /    '+year,166,40);
   text($('.kicker').textContent.toUpperCase(),248,33,700);
@@ -71,10 +77,9 @@ async function storyPNG() {
   }
   if($('.choices')){text($('.choices').textContent,bottom+64,70);bottom+=84}
   await image.decode();
-  const side=Math.min(1000,1730-bottom);
-  c.drawImage(image,540-side/2,bottom+(1730-bottom-side)/2,side,side);
-  text('INSTA WRAPPED     ✦     '+String(index+1).padStart(2,'0')+' / '+pages.length,1775,31,800);
-  return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject()));
+  const side=Math.min(1000,1625-bottom);
+  c.drawImage(image,540-side/2,bottom+(1625-bottom-side)/2,side,side);
+  return finish('INSTA WRAPPED     ✦     '+String(chapter+1).padStart(2,'0')+' / '+pages.length);
 }
 
 let noticeTimer;

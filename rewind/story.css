@@ -186,7 +186,10 @@ h1 b{display:inline-block;font-weight:inherit;transform-origin:50% 95%;animation
 .finale h2{transform:none;letter-spacing:-.075em;font-size:min(4.8vw,8dvh);margin:.25em auto .17em;white-space:nowrap}
 .finale p{color:#ff94cb;margin:auto;font-size:min(3vw,5dvh)}
 .finale .art{grid-area:2/2;width:min(48vw,46dvh)}
-.finale .cta{grid-area:3/2;margin:auto;height:min(6dvh,52px);min-height:30px}
+.finalActions{grid-area:3/2;display:flex;align-items:center;justify-content:center;gap:clamp(12px,2vw,30px)}
+.finalActions a{color:var(--paper);font-size:clamp(13px,1.25vw,20px);font-weight:700;text-underline-offset:4px;white-space:nowrap}
+.finalActions a:hover,.finalActions a:focus-visible{color:var(--accent)}
+.finale .cta{margin:0;height:min(6dvh,52px);min-height:30px}
 .finale .cta b{color:inherit}
 .recap{grid-row:1/4;display:flex;flex-direction:column;gap:11dvh}
 .side0{grid-column:1}.side1{grid-column:3}
@@ -213,7 +216,8 @@ h1 b{display:inline-block;font-weight:inherit;transform-origin:50% 95%;animation
  .finale h2{font-size:min(8.45vw,6.6dvh)}
  .finale p{font-size:min(6.3vw,4.3dvh)}
  .finale .art{grid-area:2/1/3/3;width:min(74vw,36dvh)}
- .finale .cta{grid-area:4/1/5/3}
+ .finalActions{grid-area:4/1/5/3;flex-direction:column;gap:1dvh}
+ .finale .cta{height:5dvh}
  .recap{grid-row:3;gap:1.4dvh}
  .side1{grid-column:2}
  .stat strong{font-size:min(9vw,5.1dvh);line-height:1.03}
