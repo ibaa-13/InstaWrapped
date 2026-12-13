@@ -1,6 +1,11 @@
 // Natural Earth 1:110m country outlines, bundled locally. No tile server.
 const outlines=/*world*/[];
 
+const mapLimit=14, hopTime=1120, mapStart=1450;
+function mapTime(count){
+  return Math.max(8500,mapStart+(Math.min(count,mapLimit)-1)*hopTime+2200);
+}
+
 function atlas(areas){
   // Cut at the largest empty longitude gap, so e.g. Fiji stays together.
   const longs=areas.map(p=>p[1]).sort((a,b)=>a-b);
@@ -15,11 +20,11 @@ function atlas(areas){
   const middle=(Math.max(...lats)+Math.min(...lats))/2;
   const ratio=Math.max(.32,Math.cos(middle*Math.PI/180));
   const offsets=areas.map(([lat,lon])=>[wrap(lon)*ratio,middle-lat]);
-  const scale=210/Math.max(6,...offsets.map(([x,y])=>Math.hypot(x,y)));
+  const scale=194/Math.max(6,...offsets.map(([x,y])=>Math.hypot(x,y)));
   const project=([x,y])=>[Math.round(300+x*scale),Math.round(300+y*scale)];
   const points=offsets.map(project);
   const land=[];
-  for(const ring of outlines){
+  for(const [,ring] of outlines){
     const xs=ring.map(p=>p[0]);
     const mid=(Math.min(...xs)+Math.max(...xs))/2;
     const delta=wrap(mid)-mid;
@@ -29,22 +34,40 @@ function atlas(areas){
       land.push('M'+shape.join('L')+'Z');
     }
   }
-  return {points,land:land.join('')};
+  return {points,land:land.join(''),halfWidth:180*ratio*scale};
 }
 
-function mapArt(areas){
-  const {points,land}=atlas(areas);
-  // A short highlight reel keeps each stop legible in an eight-second slide.
-  const stops=points.length<=14?points:
-    Array.from({length:14},(_,i)=>points[Math.round(i*(points.length-1)/13)]);
+function cityTicket([name,code],i,last){
+  const caption=name||`Stop ${String(i+1).padStart(2,'0')}`;
+  const ctx=document.createElement('canvas').getContext('2d');
+  ctx.font='900 39px Arial, sans-serif';
+  const width=Math.min(333,Math.ceil(ctx.measureText(caption).width));
+  return `<g class="arrival" opacity="${last?1:0}">
+    ${label(name?'NEAR':'PIN',-150,-35,22,cream)}
+    <text x="-46" y="17" text-anchor="middle" font-family="Arial, sans-serif"
+      font-weight="900" font-size="39" textLength="${width}" lengthAdjust="spacingAndGlyphs">${escapeText(caption)}</text>
+    ${label(escapeText(code||'✦'),184,15,38)}
+  </g>`;
+}
+
+function mapArt({areas,labels}){
+  const {points,land,halfWidth}=atlas(areas);
+  // Sample across the whole time span, including the first and last stop.
+  const indices=Array.from({length:Math.min(mapLimit,points.length)},(_,i)=>
+    Math.round(i*(points.length-1)/(Math.min(points.length,mapLimit)-1)));
+  const stops=indices.map(i=>points[i]);
   const routes=stops.slice(1).map(([x,y],i)=>{
     const [a,b]=stops[i], dx=x-a,dy=y-b;
     const bend=Math.min(.38,70/Math.max(1,Math.hypot(dx,dy)));
     const u=(x+a)/2+dy*bend,v=(y+b)/2-dx*bend;
-    return `<path class="hop" d="M${a} ${b} Q${u} ${v} ${x} ${y}" pathLength="1"
-      fill="none" stroke="${ink}" stroke-width="4" stroke-linecap="round" stroke-dasharray="1"/>`;
+    const curve=`M${a} ${b} Q${u} ${v} ${x} ${y}`;
+    return `<g fill="none" stroke-linecap="round" stroke-dasharray="1">
+      <path class="halo" d="${curve}" pathLength="1" stroke="${cream}" stroke-width="8"/>
+      <path class="hop" d="${curve}" pathLength="1" stroke="${ink}" stroke-width="4"/>
+    </g>`;
   }).join('');
   return `<defs>
+    <clipPath id="longitudeBand"><rect x="${300-halfWidth}" width="${2*halfWidth}" height="600"/></clipPath>
     <clipPath id="porthole"><circle cx="300" cy="300" r="252"/></clipPath>
     <pattern id="sea" width="42" height="42" patternUnits="userSpaceOnUse">
       <path d="M42 0H0V42" fill="none" stroke="${cream}" stroke-opacity=".32" stroke-width="2"/>
@@ -55,9 +78,9 @@ function mapArt(areas){
   <g clip-path="url(#porthole)">
     ${circle(300,300,253,'#5349e9')}
     <g class="terrain" style="transform-origin:300px 300px">
-      <path d="${land}" fill="${lime}" stroke="${ink}" stroke-width="1.8" stroke-linejoin="round"/>
+      <path clip-path="url(#longitudeBand)" d="${land}" fill="${lime}" stroke="${ink}" stroke-opacity=".65" stroke-width="1.5" stroke-linejoin="round"/>
       ${circle(300,300,263,'url(#sea)')}
-      ${points.length>14?points.map(([x,y])=>circle(x,y,5)).join(''):''}
+      ${points.length>mapLimit?points.map(([x,y])=>circle(x,y,5)).join(''):''}
     </g>
     ${routes}
     ${stops.map(([x,y],i)=>`<g transform="translate(${x} ${y})">
@@ -67,15 +90,21 @@ function mapArt(areas){
     <g class="jet" opacity="0"><path d="M23 0L-18 -15 -9 0 -18 15Z" stroke="${ink}" stroke-width="3" fill="${cream}" stroke-linejoin="round"/></g>
   </g>
   <circle cx="300" cy="300" r="252" fill="none" stroke="${ink}" stroke-width="5"/>
-  <g transform="translate(493 99) rotate(14)">
+  <g transform="translate(513 87) rotate(14)">
     ${circle(3,6,60)}${circle(0,0,60)}${circle(0,0,55,pink)}
     <g class="needle"><path d="M0 -48L17 0 0 48 -17 0Z" fill="${cream}" stroke="${ink}" stroke-width="4"/><path d="M0 -48L17 0H-17Z"/></g>
     ${circle(0,0,6)}
   </g>
-  <g transform="translate(152 535) rotate(-12)">
-    <g class="postmark"><rect x="-116" y="-35" width="232" height="78" rx="39"/>
-    <rect x="-119" y="-41" width="232" height="78" rx="39" fill="${orange}" stroke="${ink}" stroke-width="6"/>
-    ${label('PIN DROP',-4,11,39)}</g>
+  <g transform="translate(300 526)">
+    <g class="ticket">
+      <rect x="-224" y="-32" width="462" height="76" rx="24"/>
+      <rect x="-231" y="-39" width="462" height="76" rx="24" fill="${cream}" stroke="${ink}" stroke-width="6"/>
+      <path d="M137 -36H207Q228 -36 228 -15V13Q228 34 207 34H137Z" fill="${orange}"/>
+      <path d="M137 -36V34" stroke="${ink}" stroke-width="4" stroke-dasharray="7 5"/>
+      <rect x="-202" y="-59" width="105" height="32" rx="16"/>
+
+      ${indices.map((j,i)=>cityTicket(labels[j],i,i===indices.length-1)).join('')}
+    </g>
   </g>
   ${star(55,133,.72,cream)}${star(538,467,.92,cream)}`;
 }
@@ -88,18 +117,21 @@ function animateMap(root){
   find('.needle').animate([{rotate:'-28deg'},{rotate:'32deg'},{rotate:'-28deg'}],
     {duration:4400,iterations:Infinity,easing:'ease-in-out'});
   const hops=[...root.querySelectorAll('.hop')];
-  const duration=Math.min(1250,4750/hops.length), start=1450;
+  const duration=hopTime, start=mapStart;
   const jet=find('.jet');
   hops.forEach((hop,i)=>{
-    const delay=start+i*duration, length=hop.getTotalLength();
-    animatePart(hop,[{strokeDashoffset:'1'},{strokeDashoffset:'0'}],duration,delay,'linear');
+    const delay=start+i*duration+310, length=hop.getTotalLength();
+    const flight=duration-310;
+    for(const line of [hop.previousElementSibling,hop]){
+      animatePart(line,[{strokeDashoffset:'1'},{strokeDashoffset:'0'}],flight,delay,'linear');
+    }
     const frames=Array.from({length:25},(_,j)=>{
       const pos=length*j/24,{x,y}=hop.getPointAtLength(pos);
       const a=hop.getPointAtLength(pos-1), b=hop.getPointAtLength(pos+1);
       const angle=Math.atan2(b.y-a.y,b.x-a.x);
       return {transform:`translate(${x}px,${y}px) rotate(${angle}rad)`,opacity:Math.min(1,j/3,(24-j)/3)};
     });
-    jet.animate(frames,{duration,delay});
+    jet.animate(frames,{duration:flight,delay});
   });
   root.querySelectorAll('.pin').forEach((pin,i)=>{
     const delay=start+i*duration-100;
@@ -107,6 +139,12 @@ function animateMap(root){
     pin.nextElementSibling.animate([{scale:'.4',opacity:0},{scale:'.8',opacity:1,offset:.12},{scale:'3.2',opacity:0}],
       {duration:2100,iterations:Infinity,delay,fill:'backwards',easing:'ease-out'});
   });
-  animatePart(find('.postmark'),[{scale:'2.6',opacity:0},{scale:'.86',opacity:1},{scale:'1'}],
-    520,start+hops.length*duration,'ease-out');
+  animatePart(find('.ticket'),[{translate:'0 70px',opacity:0},{translate:'0 0',opacity:1}],
+    470,start-290,spring);
+  root.querySelectorAll('.arrival').forEach((node,i)=>{
+    const last=i===hops.length;
+    const frames=[{opacity:0,translate:'0 15px'},{opacity:1,translate:'0 0',offset:.14},
+      {opacity:1,translate:'0 0',offset:.88},{opacity:last?1:0,translate:last?'0 0':'0 -12px'}];
+    node.animate(frames,{duration,delay:start+i*duration-90,fill:'backwards'});
+  });
 }

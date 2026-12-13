@@ -24,6 +24,7 @@
 !/rewind/art.js
 !/rewind/map.js
 !/rewind/world.json
+!/rewind/cities.tsv
 !/rewind/places.py
 !/rewind/export.js
 !/rewind/player.js

@@ -191,7 +191,11 @@ For example, `py -3 run.py --offline --names` on Windows uses names and avoids d
 
 The lines follow the order in which areas first appear in your posts and stories. They don’t show your actual route. For a busy map, the animation highlights up to 14 stops and shows the remaining areas as dots.
 
+Each stop shows the nearest city in the local directory within 35 km, or a numbered pin if there’s no match. Country totals use all geotagged uploads, even when several fall in one area. “At least” means some countries couldn’t be identified. Estimates can be off near borders and coastlines.
+
 The app rounds coordinates to one decimal place before saving the recap. The map can still reveal places you know, so check it before sharing. The [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) world map is bundled with the app. It uses simplified 1:110m country outlines, so small islands and coastlines may be missing or approximate. No map service receives your coordinates.
+
+City names come from [GeoNames](https://www.geonames.org/export/) ([cities15000](https://download.geonames.org/export/dump/cities15000.zip), CC BY). The bundled directory keeps only names, country codes and rounded coordinates, excluding historical places, abandoned settlements and subdivisions.
 
 </details>
 

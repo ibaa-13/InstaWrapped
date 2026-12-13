@@ -4,6 +4,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
+from rewind.places import map_summary
 from rewind.stats import analyze, emoji_counts
 from rewind.__main__ import render
 
@@ -41,6 +42,19 @@ class StoryTests(unittest.TestCase):
         self.assertEqual(stats["posts"], 4)
         self.assertEqual(len(stats["places"]["areas"]), 4)
 
+    def test_worldwide_places(self):
+        points = [(40.7, -74), (35.7, 139.7), (-33.9, 151.2), (-33.9, 18.4),
+                  (-34.6, -58.4), (51.507, -.13), (40.7, -74)]
+        result = map_summary(list(enumerate(points)))
+        self.assertEqual(result["countries"], 6)
+        self.assertFalse(result["partial"])
+        self.assertEqual([code for _, code in result["labels"]], ["US", "JP", "AU", "ZA", "AR", "GB"])
+        self.assertEqual(result["labels"][1][0], "Tokyo")
+        remote = map_summary(list(enumerate(points+[(0, -145)])))
+        self.assertTrue(remote["partial"])
+        self.assertEqual(remote["countries"], 6)
+        self.assertEqual(remote["labels"][-1], ("", ""))
+
     def test_local_map(self):
         def media(lat, kind="photo"):
             return {"media_metadata": {kind+"_metadata": {"exif_data": [
@@ -53,7 +67,8 @@ class StoryTests(unittest.TestCase):
             for i in (7, 10)])
         self.put("posts_1.json", [{"timestamp": self.stamp+8, "media": [media(7), media(11)]}])
         stats = analyze(self.root)
-        self.assertEqual(stats["places"], {"total": 5, "areas": [[1.1, 0], [4, 0], [7, 0], [10, 0]]})
+        self.assertEqual(stats["places"]["total"], 5)
+        self.assertEqual(stats["places"]["areas"], [[1.1, 0], [4, 0], [7, 0], [10, 0]])
         self.assertEqual(stats["posts"], 1)
         html = render(stats)
         self.assertIn("const outlines=[", html)

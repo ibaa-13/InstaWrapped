@@ -99,7 +99,42 @@ const path = require('node:path');
           Math.abs(points[0][0]-points[1][0])<100 &&
           main.querySelectorAll('.pin').length===Math.min(14,d.places.areas.length);
       }));
+      await page.evaluate(()=>{
+        const arrivals=[...main.querySelectorAll('.arrival')];
+        if(arrivals.length!==main.querySelectorAll('.pin').length) throw Error('Missing arrival');
+        for(const a of main.getAnimations({subtree:true})){
+          a.pause();
+          a.currentTime=mapStart+(arrivals.length-1)*hopTime+500;
+        }
+        if(+getComputedStyle(arrivals.at(-1)).opacity!==1)throw Error('Last city hidden');
+      });
+      await page.waitForTimeout(1100);
       await preview('map');
+      await page.setViewportSize({width:375,height:812});
+      await page.evaluate(()=>{
+        const areas=[[40.7,-74],[35.7,139.7],[-33.9,151.2],[-33.9,18.4],[-34.6,-58.4],[64.1,-21.9]];
+        const labels=[['New York','US'],['Tokyo','JP'],['Sydney','AU'],['Cape Town','ZA'],
+          ['Buenos Aires','AR'],['Reykjavík','IS']];
+        const {points}=atlas(areas);
+        if(points.some(([x,y])=>Math.hypot(x-300,y-300)>196))throw Error('Clipped pin');
+        main.querySelector('svg').innerHTML=mapArt({areas,labels});
+        animateMap(main);
+        const arrivals=[...main.querySelectorAll('.arrival')];
+        for(let i=0;i<areas.length;i++){
+          for(const a of main.getAnimations({subtree:true})){
+            a.pause();
+            a.currentTime=mapStart+i*hopTime+400;
+          }
+          const shown=arrivals.filter(n=>+getComputedStyle(n).opacity>.5);
+          if(shown.length!==1||!shown[0].textContent.includes(labels[i][0]))throw Error('Wrong city');
+        }
+        cancelAnimationFrame(frame);
+        main.querySelector('h2').textContent=String(areas.length);
+        main.querySelector('p').textContent='places across 6 countries.';
+        main.querySelector('small').textContent='6 geotagged uploads. Your camera roll needs a passport.';
+      });
+      await preview('world');
+      await page.setViewportSize({width:1100,height:680});
       await page.evaluate(()=>show(0));
     }
     await page.click('main .cta');

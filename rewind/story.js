@@ -85,11 +85,12 @@ if(d.stories) add('The director’s cut',lime,blue,d.stories,noun(d.stories,'sto
   `You dropped ${d.storyPeak[1]} on ${date(d.storyPeak[0])}. ${d.posts?'Meanwhile, the grid got '+num(d.posts)+(d.posts===1?' post. ':' posts. '):''}Exclusively in cinemas for 24 hours.`,
   `<g class="float">${loop(5,i=>`<g transform="rotate(${i*9-22} 300 420)"><rect x="141" y="82" width="318" height="437" rx="46" stroke="${ink}" stroke-width="6" fill="${[pink,cream,orange,ink,blue][i]}"/>${i===4?circle(300,300,121,lime)+face+loop(8,j=>`<rect x="${168+j*34}" y="119" width="30" height="5" fill="white"/>`):''}</g>`)}</g>${star(523,378,1)}`);
 if(d.places){
-  const {areas,total}=d.places;
-  add('On the map',blue,lime,areas.length,'areas in the frame.',
-    `${num(total)} geotagged uploads. `+
-    (areas.length>=8?'Your camera roll just landed a book deal. Travel section.':'Location scouting for the sequel?'),
-    mapArt(areas));
+  const {areas,total,countries,partial}=d.places;
+  const count=countries?(partial?'at least ':'')+num(countries)+' '+noun(countries,'country','countries'):'';
+  add('On the map',blue,lime,areas.length,count?`places ${countries===1?'in':'across'} ${count}.`:'places on the map.',
+    `${num(total)} geotagged uploads. `+(countries>=3?'Your camera roll needs a passport.':
+      'Your camera roll knows all the good spots.'),mapArt(d.places));
+  pages[pages.length-1].duration=mapTime(areas.length);
 }
 if(d.likes+d.hearts) add('Heart department',cream,pink,d.likes+d.hearts,noun(d.likes+d.hearts,'heart')+' handed out.',
   `${[d.hearts&&num(d.hearts)+' story '+noun(d.hearts,'like'),d.likes&&num(d.likes)+' post '+noun(d.likes,'like')].filter(Boolean).join(' and ')}. ${d.comments?'You also left '+num(d.comments)+' '+noun(d.comments,'comment')+'. ':''}A very hands-on approach to emotional support.`,heart);
@@ -162,7 +163,9 @@ function play(enabled){
   auto.setAttribute('aria-label',enabled?'Pause slideshow':'Play slideshow');
   const active=$('nav button[aria-current]');
   if(active)active.classList.toggle('timing',enabled);
-  if(enabled) timer=setTimeout(()=>show(index+1),8500);
+  const duration=pages[index].duration||8500;
+  document.body.style.setProperty('--slide-time',duration+'ms');
+  if(enabled) timer=setTimeout(()=>show(index+1),duration);
 }
 function answer(choice){
   if(index!==quiz||!$('.choices'))return;
