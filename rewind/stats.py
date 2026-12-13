@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import re
 
-from .music import clean, metadata, mix
+from .music import clean, metadata, mix, story_video
 
 
 SOURCES = {
@@ -62,7 +62,7 @@ def emoji_counts(text):
         r"[\U0001F300-\U0001F3FA\U0001F400-\U0001FAFF\u2600-\u27BF]", text))
 
 
-def analyze(folder, *, names=False, story_audio=False):
+def analyze(folder, *, names=False, story_audio=False, auto_install=False):
     people, candidates, titles_by_thread = {}, [], {}
     genres, songs = Counter(), Counter()
     events = {key: [] for key in SOURCES.values()}
@@ -95,12 +95,14 @@ def analyze(folder, *, names=False, story_audio=False):
                     genres.update(tags)
                     songs.update(titles)
                     if story_audio and (tags or titles) and isinstance(row.get("uri"), str):
-                        candidates.append((row["uri"], stamp, set(tags + titles)))
+                        video = story_video(folder, path, row["uri"])
+                        if video:
+                            candidates.append((video, stamp, set(tags + titles)))
 
     stats = {key: len(values) for key, values in events.items()}
     stats.update(genres=genres.most_common(5), songs=songs.most_common(5))
     if candidates:
-        stats.update(mix(folder, candidates))
+        stats.update(mix(candidates, auto_install=auto_install))
     # Only attribute outgoing messages to a unique recurring participant.
     top = participants.most_common(2)
     owner = top[0][0] if top and top[0][1] > max(1, top[1][1] if len(top)>1 else 0) else None

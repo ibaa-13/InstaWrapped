@@ -20,4 +20,4 @@ packages = ["rewind"]
 rewind = ["story.html", "story.css", "story.js", "art.js", "export.js", "player.js", "motion.js"]
 
 [project.optional-dependencies]
-audio = ["numpy>=1.23"]
+audio = ["numpy>=1.23,<3", "imageio-ffmpeg>=0.5,<1"]

@@ -111,3 +111,55 @@ class StoryTests(unittest.TestCase):
             self.assertTrue(Path("output/index.html").is_file())
         finally:
             os.chdir(previous)
+
+    def test_nested_video_and_default_audio(self):
+        import os
+        from unittest.mock import patch
+        from rewind.__main__ import main
+
+        self.put("data/export/your_instagram_activity/media/stories.json", {"ig_stories": [
+            {"creation_timestamp": self.stamp, "music_genre": "Pop", "uri": "media/clip.mp4"}]})
+        video = self.root / "data/export/media/clip.mp4"
+        video.parent.mkdir()
+        video.touch()
+        previous = Path.cwd()
+        try:
+            os.chdir(self.root)
+            with patch("rewind.stats.mix", return_value={}) as mixer:
+                for options, install in (([], True), (["--offline"], False)):
+                    with patch("sys.argv", ["run.py", "--no-open", *options]):
+                        main()
+                    mixer.assert_called_once_with([(video.resolve(), self.stamp, {"Pop"})],
+                                                  auto_install=install)
+                    mixer.reset_mock()
+                with patch("sys.argv", ["run.py", "--no-open", "--no-story-audio"]):
+                    main()
+                mixer.assert_not_called()
+        finally:
+            os.chdir(previous)
+
+    def test_download_failure_keeps_recap(self):
+        from unittest.mock import patch
+        from subprocess import CalledProcessError
+
+        self.put("stories.json", [{"creation_timestamp": self.stamp,
+                                   "music_genre": "Pop", "uri": "story.mp4"}])
+        (self.root / "story.mp4").touch()
+        with patch("rewind.audio_tools.importlib.util.find_spec", return_value=None), \
+                patch("rewind.audio_tools.install_wheels", side_effect=CalledProcessError(1, "pip")) as install:
+            s = analyze(self.root, story_audio=True, auto_install=True)
+            install.assert_called_once()
+            self.assertEqual(s["stories"], 1)
+            self.assertNotIn("tracks", s)
+            self.assertIn("Rewind", render(s))
+            install.reset_mock()
+            analyze(self.root, story_audio=True, auto_install=False)
+            install.assert_not_called()
+
+    def test_missing_video_never_installs(self):
+        from unittest.mock import patch
+        self.put("stories.json", [{"creation_timestamp": self.stamp,
+                                   "music_genre": "Pop", "uri": "missing.mp4"}])
+        with patch("rewind.music.resolve_audio") as resolver:
+            analyze(self.root, story_audio=True, auto_install=True)
+            resolver.assert_not_called()

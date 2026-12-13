@@ -20,15 +20,21 @@ def main():
     parser.add_argument("folder", type=Path, nargs="?", default=Path("data"))
     parser.add_argument("--no-open", action="store_true")
     parser.add_argument("--names", action="store_true", help="Include top DM display names")
-    parser.add_argument("--story-audio", action="store_true",
-                        help="Match music-tagged stories locally with FFmpeg and NumPy")
+    parser.add_argument("--story-audio", action=argparse.BooleanOptionalAction, default=True,
+                        help="Include audio from music-tagged stories (default: enabled)")
+    parser.add_argument("--offline", action="store_true",
+                        help="Use installed audio tools only. Skip dependency downloads.")
     args = parser.parse_args()
     try:
         if not args.folder.is_dir():
             parser.error(f"Folder '{args.folder}' missing. Extract the Instagram JSON export into data first.")
-        stats = analyze(args.folder, names=args.names, story_audio=args.story_audio)
+        stats = analyze(args.folder, names=args.names, story_audio=args.story_audio,
+                        auto_install=not args.offline)
         if args.story_audio and not stats.get("tracks"):
-            print("No tagged audio available. Using the built-in soundtrack.")
+            print("No usable story clips. The built-in beat and local file picker are available.")
+        if stats.get("tracks"):
+            count = len(stats["tracks"])
+            print(f"Embedded {count} story clip{'s' if count != 1 else ''}. Keep the HTML private.")
         page = render(stats)
         target = Path("output/index.html").resolve()
         target.parent.mkdir(exist_ok=True)

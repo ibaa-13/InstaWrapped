@@ -37,13 +37,11 @@ set "runner=python"
 :ready
 if /I "%~1"=="--no-open" goto check
 set "names="
-set "music="
 choice /C YN /N /M "Show display names in your private rankings? [Y/N] "
 if not errorlevel 2 set "names=--names"
-choice /C YN /N /M "Include audio from music-tagged stories when available? [Y/N] "
-if not errorlevel 2 set "music=--story-audio"
+echo Story music is automatic. Missing tools may download on first use.
 echo Building your recap. Keep this window open.
-"%runner%" %version% run.py %names% %music%
+"%runner%" %version% run.py %names%
 if errorlevel 1 (
     echo Check your data folder and the troubleshooting section in README.md.
     pause

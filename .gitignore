@@ -20,6 +20,7 @@
 !/.github/workflows/tests.yml
 !/tests/browser.cjs
 !/rewind/music.py
+!/rewind/audio_tools.py
 !/rewind/art.js
 !/rewind/export.js
 !/rewind/player.js

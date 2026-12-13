@@ -4,8 +4,9 @@ from datetime import datetime
 import base64
 from pathlib import Path
 import random
-import shutil
 import subprocess
+
+from .audio_tools import resolve_audio
 
 
 def clean(text):
@@ -39,10 +40,10 @@ def metadata(row):
     return sorted(genres), sorted(titles)
 
 
-def decode(path, rate, seconds):
+def decode(ffmpeg, path, rate, seconds):
     try:
         result = subprocess.run([
-            "ffmpeg", "-v", "error", "-nostdin", "-protocol_whitelist", "file",
+            ffmpeg, "-v", "error", "-nostdin", "-protocol_whitelist", "file",
             "-f", "mov", "-i", str(path), "-t", str(seconds), "-vn", "-ac", "1",
             "-ar", str(rate), "-f", "s16le", "-"
         ], capture_output=True, timeout=20)
@@ -72,23 +73,44 @@ def similar(np, a, b):
     return False
 
 
-def mix(folder, candidates):
+def story_video(root, source, uri):
+    """Try paths relative to the export root, including nested ZIP directories."""
+    root = Path(root).resolve()
+    relative = Path(uri)
+    if (relative.anchor or ".." in relative.parts or
+            relative.suffix.lower() not in (".mp4", ".mov")):
+        return None
+    for parent in source.resolve().parents:
+        if not parent.is_relative_to(root):
+            break
+        candidate = (parent / relative).resolve()
+        if candidate.is_relative_to(root) and candidate.is_file():
+            return candidate
+    return None
+
+
+def mix(candidates, *, auto_install=False):
+    if not candidates:
+        return {}
+    # Keep the optional audio path isolated from the core report generator.
     try:
-        import numpy as np
-    except ImportError:
-        return {}
-    if not shutil.which("ffmpeg"):
-        return {}
-    root = Path(folder).resolve()
+        tools = resolve_audio(auto_install)
+        if tools:
+            return build_mix(*tools, candidates)
+    except (ImportError, OSError, RuntimeError, ValueError, subprocess.SubprocessError) as error:
+        print(f"Audio setup or processing failed ({type(error).__name__}). "
+              "Check Python, pip and your connection. Continuing without story clips.")
+    return {}
+
+
+def build_mix(np, ffmpeg, candidates):
     groups = []
     seen = set()
-    for uri, stamp, tags in candidates:
-        path = (root / uri).resolve()
-        if (not path.is_relative_to(root) or path.suffix.lower() not in (".mp4", ".mov")
-                or path in seen or not path.is_file()):
+    for path, stamp, tags in candidates:
+        if path in seen:
             continue
         seen.add(path)
-        raw = np.frombuffer(decode(path, 8000, 30), "<i2")
+        raw = np.frombuffer(decode(ffmpeg, path, 8000, 30), "<i2")
         if len(raw) < 48000:
             continue
         sig = signature(np, raw)
@@ -108,16 +130,16 @@ def mix(folder, candidates):
     for group in groups:
         if len(tracks) >= 10:
             break
-        part = np.frombuffer(decode(group["path"], rate, 22), "<i2").astype(float)
+        part = np.frombuffer(decode(ffmpeg, group["path"], rate, 22), "<i2").astype(float)
         if len(part) < rate * 5:
             continue
         part *= 26000 / (abs(part).max() + 1)
         part[:rate] *= fade
         part[-rate:] *= fade[::-1]
         encoded = subprocess.run([
-            "ffmpeg", "-v", "error", "-f", "s16le", "-ar", str(rate), "-ac", "1",
+            ffmpeg, "-v", "error", "-f", "s16le", "-ar", str(rate), "-ac", "1",
             "-i", "-", "-b:a", "96k", "-f", "mp3", "-"
-        ], input=part.astype("<i2").tobytes(), capture_output=True)
+        ], input=part.astype("<i2").tobytes(), capture_output=True, timeout=30)
         if encoded.returncode or not encoded.stdout:
             continue
         dates = sorted(datetime.fromtimestamp(t).date().isoformat() for t in group["dates"])
