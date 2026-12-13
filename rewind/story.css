@@ -1,6 +1,6 @@
 *{box-sizing:border-box}
 :root{--ink:#141313;--paper:#fff9e9;--bg:#ff79ba;--accent:#d6fe46}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,Helvetica,sans-serif;height:100vh;height:100dvh;display:grid;grid-template-rows:auto 1fr auto;padding:0 4.6vw;transition:background .45s;overflow:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,Helvetica,sans-serif;height:100vh;height:100dvh;display:grid;grid-template-rows:auto 1fr auto;padding:0 4.6vw;overflow:hidden}
 body:after{content:"";position:fixed;inset:0;opacity:.095;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='170'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.83' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23000' filter='url(%23n)' d='M0 0h170v170H0z'/%3E%3C/svg%3E")}
 header,footer,.controls,.brand,button,form,nav{display:flex;align-items:center}
 header,footer,form{justify-content:space-between}
@@ -22,7 +22,7 @@ i:nth-child(3){height:18px}
 [aria-pressed=true] i{animation:beat .55s infinite alternate}
 main{position:relative;min-height:0;touch-action:pan-y}
 article{position:absolute;inset:0;display:grid;grid-template-columns:49% 51%;align-items:center}
-.copy{position:relative;z-index:1;padding-left:2vw;animation:enter .63s cubic-bezier(.19,1,.22,1)}
+.copy{position:relative;z-index:1;padding-left:2vw}
 .kicker,#count,.tag{font:bold clamp(12px,1vw,17px) 'Courier New',monospace;letter-spacing:.08em;text-transform:uppercase}
 .kicker{display:flex;align-items:center;gap:10px}
 .kicker:before{content:"";width:12px;height:12px;border-radius:100%;background:currentColor}
@@ -34,7 +34,7 @@ p{font-size:clamp(18px,min(2.35vw,4vh),50px);line-height:1.03;letter-spacing:-.0
 small{display:block;font-weight:500;font-size:clamp(15px,min(1.47vw,2.65vh),30px);line-height:1.23;letter-spacing:-.025em;margin-top:1em;max-width:25em;text-wrap:pretty}
 .cta{background:var(--ink);color:var(--paper);font-weight:bold;border-radius:50px;gap:27px;padding:0 1.45em;height:3.25em;font-size:clamp(16px,1.4vw,26px);margin-top:2.3em;letter-spacing:-.03em}
 .cta b{font-size:1.45em;color:var(--accent)}
-.art{width:min(54vw,81vh);justify-self:center;animation:pop .88s cubic-bezier(.18,.82,.27,1.18);position:relative}
+.art{width:min(54vw,81vh);justify-self:center;position:relative}
 .art svg{width:100%;display:block;overflow:visible}
 .spin,.orbit,.float,.blink,.bounce{transform-box:fill-box;transform-origin:center}
 .spin{animation:turn 20s linear infinite}
@@ -56,8 +56,6 @@ dialog::backdrop{background:#1119}
 form{font-size:27px;letter-spacing:-.06em;margin-bottom:14px}
 #list button{width:100%;justify-content:start;font-size:18px;letter-spacing:-.03em;padding:10px 14px;border-radius:30px;font-weight:bold;gap:16px}
 #list button:hover,#list [aria-current]{background:var(--bg)}
-@keyframes enter{from{opacity:0;transform:translateY(50px)}}
-@keyframes pop{from{opacity:0;transform:translateX(32%) scale(.45) rotate(-32deg)}}
 @keyframes turn{to{transform:rotate(360deg)}}
 @keyframes bob{to{transform:translateY(-14px) rotate(5deg)}}
 @keyframes beat{to{transform:scale(.83)}}
@@ -95,8 +93,6 @@ small{font-size:13px}
 .choices button{font: min(5vh,8vw) "Segoe UI Emoji",sans-serif;border:2px solid;border-radius:50%;width:1.85em;height:1.85em;background:var(--accent)}
 @media(max-aspect-ratio:9/10){.choices{justify-content:center}}
 
-.leaving{pointer-events:none;position:fixed;animation:exit .42s both;z-index:-1}
-@keyframes exit{to{opacity:0;transform:translate(-40%,20%) rotate(27deg) scale(.3)}}
 @keyframes fan{from{opacity:0;transform:translateX(160px) rotate(11deg) scale(.85)}}
 @keyframes drift{to{transform:rotate(360deg)}}
 @keyframes grow{from{transform:scaleX(0)}}
@@ -132,3 +128,27 @@ nav .timing:after{content:"";position:absolute;inset:calc(50% - 3px) 2px;height:
 
 [data-track]{cursor:pointer}
 [data-track]:hover .row rect:nth-child(2),[data-track]:focus .row rect:nth-child(2){fill:#ff79ba}
+.outgoing{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:1}
+.outgoing article{position:absolute}
+h1 span{display:block;white-space:nowrap}
+h1 b{display:inline-block;font-weight:inherit;transform-origin:50% 95%;animation:letter .86s var(--delay) cubic-bezier(.22,.96,.22,1.09) backwards}
+@keyframes letter{0%{opacity:0;transform:translateY(85%) rotate(16deg) scaleY(.35)}60%{opacity:1;transform:translateY(-5%) rotate(-3deg) scaleY(1.06)}}
+.paper{position:absolute;top:50%;left:50%;width:1.4vmin;height:2.7vmin;pointer-events:none}
+.fire,.heartbeat,.heartbeat path,.ember,.wave{transform-box:fill-box;transform-origin:center}
+.fire{transform-origin:bottom;animation:ignite 1.25s cubic-bezier(.2,1,.32,1.25) backwards, flicker 2.3s 1.25s ease-in-out infinite}
+.ember{animation:ember 2.8s infinite ease-out}
+@keyframes ignite{from{transform:scale(.4,.05) skewX(-14deg)}}
+@keyframes flicker{33%{transform:skewX(-3deg) scale(.98,1.05)}66%{transform:skewX(3deg) scale(1.02,.96)}}
+@keyframes ember{0%{opacity:0;transform:translateY(54px) scale(.3)}30%{opacity:1}100%{opacity:0;transform:translate(38px,-106px) rotate(135deg) scale(.2)}}
+.heartbeat{animation:pulse 1.65s infinite}
+.heartbeat path{animation:ripple 2.7s infinite}
+@keyframes pulse{12%,32%{transform:scale(1.06)}23%,44%{transform:scale(.97)}}
+@keyframes ripple{0%,60%,100%{translate:0 0}30%{translate:0 -23px}}
+
+
+.bot,.visor{transform-origin:center;transform-box:fill-box}
+.bot{animation:bot 4s infinite ease-in-out}
+.visor{animation:scan 4s infinite}
+@keyframes bot{0%,100%{transform:translateY(6px) rotate(-3deg)}50%{transform:translateY(-16px) rotate(3deg)}}
+@keyframes scan{0%,38%,65%,100%{transform:translateX(0)}20%{transform:translateX(-21px)}50%{transform:translateX(22px)}78%{transform:scaleY(.04)}81%{transform:scaleY(1)}}
+.rangeWarning{font-weight:700;font-size:clamp(11px,1.2vw,18px);margin:8px auto 0}

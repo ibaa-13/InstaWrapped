@@ -73,3 +73,28 @@ function trophy(){
   <path d="M131 81H469Q461 373 300 373T131 81" fill="${lime}" stroke="${ink}" stroke-width="7"/>
   <g transform="translate(0 -85)">${face}</g>${label('MVP',300,505,54,cream)}</g>${star(477,74,1,cream)}${star(124,388,.82)}`;
 }
+
+function flame(){
+  const shape='M285 54 C396 97 458 211 419 271 Q481 231 493 187 C627 463 431 561 300 557 C105 553 5 399 125 203 Q126 302 196 323 C123 182 316 173 285 54Z';
+  return ribbon(cream)+`<g class="fire">
+  <path d="${shape}" stroke="${ink}" stroke-width="14" fill="${pink}"/>
+  <g transform="translate(84 158) scale(.72)"><path d="${shape}" fill="${lime}"/></g>
+  <g transform="translate(0 80)">${face}</g></g>
+  ${loop(9,i=>`<g transform="translate(${118+i*45} ${206+Math.cos(i*5)*42})">
+  <path class="ember" style="animation-delay:-${i*.34}s" fill="${i%2?lime:cream}" d="M-8 0L0 -19 8 0 0 16Z"/></g>`)}
+  ${star(119,142,.8)}${star(471,102,.63,cream)}`;
+}
+
+function robot(){
+  return ribbon(cream)+`<g class="bot">
+    <path d="M300 158V91" stroke="${ink}" stroke-width="16"/>
+    ${circle(300,80,31,ink)}${circle(300,80,23,pink)}
+    <rect x="36" y="237" width="528" height="130" rx="48" fill="${ink}"/>
+    <rect x="72" y="143" width="456" height="340" rx="94" fill="${cream}" stroke="${ink}" stroke-width="10"/>
+    <rect x="99" y="174" width="402" height="224" rx="74" fill="${ink}"/>
+    <g class="visor">${[210,389].map(x=>`<path d="M${x-31} 282q31-68 62 0" stroke="${lime}" stroke-linecap="round" stroke-width="19" fill="none"/>`).join('')}</g>
+    <path d="M266 322q34 45 68 0" fill="none" stroke="${pink}" stroke-width="13" stroke-linecap="round"/>
+    ${loop(9,i=>`<rect x="${182+i*27}" y="423" width="18" height="28" rx="8" class="wave" style="animation-delay:-${i*.2}s"/>`)}
+    </g><g transform="translate(432 457) rotate(-12)"><g class="float"><rect x="-106" y="-45" width="212" height="90" rx="45" fill="${pink}" stroke="${ink}" stroke-width="6"/>${label('HUMAN',0,15,43)}</g></g>
+    ${star(101,108,.81)}${star(489,80,.56,cream)}`;
+}

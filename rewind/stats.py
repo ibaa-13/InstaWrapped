@@ -95,8 +95,7 @@ def analyze(folder, *, names=False, story_audio=False):
                     genres.update(tags)
                     songs.update(titles)
                     if story_audio and (tags or titles) and isinstance(row.get("uri"), str):
-                        label = titles[0] if titles else max(tags, key=len).removesuffix(" Music")
-                        candidates.append((row["uri"], stamp, set(tags + titles), label))
+                        candidates.append((row["uri"], stamp, set(tags + titles)))
 
     stats = {key: len(values) for key, values in events.items()}
     stats.update(genres=genres.most_common(5), songs=songs.most_common(5))

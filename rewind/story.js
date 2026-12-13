@@ -3,7 +3,7 @@ const d = JSON.parse($('#data').textContent);
 const num = n => n.toLocaleString('en-US');
 const date = s => new Date(s+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
 const range = ([a,b]) => date(a)+(a===b?'':' – '+date(b));
-const year = d.end.slice(0,4);
+const year = String(d.year);
 const ink='#141313', pink='#ff79ba', lime='#d6fe46', cream='#fff9e9', blue='#95baff', orange='#ff6637';
 const loop = (n,f) => Array.from({length:n},(_,i)=>f(i)).join('');
 const circle = (x,y,r,c=ink) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
@@ -32,28 +32,25 @@ function flower(text,color){
   return `<g class="spin">${loop(12,i=>`<ellipse transform="rotate(${i*30} 300 300)" cx="300" cy="166" rx="67" ry="132" fill="${color}" stroke="${ink}" stroke-width="5"/>`)}</g>
     ${circle(300,300,146)}${text?label(text,300,329,84,cream):circle(300,300,139,lime)+face}`;
 }
-function bars(values,tags,color){
-  const w=490/values.length, max=Math.max(...values);
-  return `<g class="float">${loop(values.length,i=>{
-    const h=355*values[i]/max,x=55+i*w;
-    return `<rect style="animation:rise .7s ${i*.035}s both;transform-origin:bottom;transform-box:fill-box" x="${x}" y="${490-h}" rx="${w*.38}" width="${w*.83}" height="${h}" fill="${values[i]===max?color:ink}"/>`+
-      (tags[i]?label(tags[i],x+w*.42,530,23):'')+(values.length<=5?label(num(values[i]),x+w*.42,475-h,28):'');
-  })}</g>${star(104,87,.86)}${star(159,48,.42,cream)}`;
-}
 function sticker(text,color){
   return `<g class="spin">${burst(273,20,.84,ink)}</g><g transform="rotate(-12 300 300)">${label(text,300,335,Math.min(138,710/text.length),color)}</g>${star(79,122,.8,cream)}${star(510,466,1,cream)}`;
 }
-const heart = `<g class="float">${loop(7,i=>`<path transform="translate(300 300) scale(${1-i*.115}) translate(-300 -300)" d="M300 537 C-178 233 119 -62 300 151 C481 -62 778 233 300 537Z" fill="${i%2?ink:pink}"/>`)}</g>${star(53,348,.9,cream)}${star(524,96,1,cream)}`;
+const heart = `<g class="heartbeat">${loop(7,i=>`<path style="animation-delay:${i*.1}s" transform="translate(300 300) scale(${1-i*.115}) translate(-300 -300)" d="M300 537 C-178 233 119 -62 300 151 C481 -62 778 233 300 537Z" fill="${i%2?ink:pink}"/>`)}</g>${star(53,348,.9,cream)}${star(524,96,1,cream)}`;
 const pages=[];
 function add(title,bg,accent,value,line,sub,art){
   pages.push({title,bg,accent,value,line,sub,art});
 }
 add('Your year',pink,lime,null,'', '',vinyl());
-if(d.days) add('The streak',lime,pink,d.streak,'days in a row.',
-  d.days===d.streak?`Even your out-of-office was in the office. One square per day. Darker means busier.`:`Your longest run across ${d.days} active days. Your thumb deserves a sabbatical.`,calendarArt(d.calendar));
+if(d.days) add('The streak',lime,pink,d.streak,'consecutive days with recorded actions.',
+  d.posting?'You showed up. But how often did you actually post?':'Darker squares mean more actions. Orange marks your busiest day.',calendarArt(d.calendar));
+if(d.posting){
+  const [days,start,end]=d.posting;
+  add('Your posting streak',orange,lime,days,days===1?'day of posting at a time.':'days in a row with a story or post.',
+    range([start,end])+'. '+(days>6?'You had a longer run than some Netflix shows.':'A mini-series. Short, sweet and absolutely no filler.'),flame());
+}
 if(d.messages) add('In the DMs',blue,lime,d.messages,`messages across ${d.threads} chats.`,
-  `Your busiest thread alone had ${num(d.topChats[0])}. ${d.sent?'You sent '+num(d.sent)+' across all chats. ':''}Your inbox is one whiteboard away from being a small business.`,
-  bars(d.topChats,d.topChats.map((_,i)=>'#'+(i+1)),lime));
+  'Top chats by messages sent + received, including groups.'+(d.sentTo.length?' Next up, just your outgoing DMs.':''),
+  podium(d.combined,lime));
 if(d.sentTo.length) add('Your DM regulars',pink,lime,d.sentTo[0][1],
   'messages sent to your #1.',
   'Your top one-to-one chats by messages sent. At this point you could have just written a book together.',
@@ -70,6 +67,9 @@ if(quiz>=0) add('Emoji pop quiz',cream,pink,'Guess!','Which emoji did you type m
 if(d.shares) add('The delivery service',pink,lime,d.shares,'shares sent in the DMs.',
   `Your love language is “this reminded me of you.” ${d.voice?'Voice clips sent? Just '+num(d.voice)+'.':''}`,
   `<g class="float">${loop(6,i=>`<path d="M45 222L555 66 351 542 254 316Z M254 316 555 66" transform="translate(${-i*8} ${i*11}) scale(.96)" stroke="${ink}" stroke-width="6" fill="${i===5?lime:cream}"/>`)}</g>${star(128,108,1)}${star(470,427,1,cream)}`);
+if(d.shares&&year==='2026') add('The AI boom',blue,lime,'$0',
+  'in venture funding.',
+  `You made ${num(d.shares)} recommendations by DM. Silicon Valley calls that an AI startup. Your friends call it “please, it’s 2 AM.”`,robot());
 if(d.stories) add('The director’s cut',lime,blue,d.stories,'stories published.',
   `You dropped ${d.storyPeak[1]} on ${date(d.storyPeak[0])}. ${d.posts?'Meanwhile, the grid got '+num(d.posts)+(d.posts===1?' post. ':' posts. '):''}Exclusively in cinemas for 24 hours.`,
   `<g class="float">${loop(5,i=>`<g transform="rotate(${i*9-22} 300 420)"><rect x="141" y="82" width="318" height="437" rx="46" stroke="${ink}" stroke-width="6" fill="${[pink,cream,orange,ink,blue][i]}"/>${i===4?circle(300,300,121,lime)+face+loop(8,j=>`<rect x="${168+j*34}" y="119" width="30" height="5" fill="white"/>`):''}</g>`)}</g>${star(523,378,1)}`);
@@ -88,18 +88,17 @@ if(d.chatPeak) add('Inbox overload',pink,cream,d.chatPeak[1],`messages on ${date
 if(d.videos||d.ads) add('A short sample',lime,pink,d.videos||d.ads,d.videos?'video views logged.':'ad views logged.',
   `${range(d.videosRange||d.adsRange)} only. ${d.ads&&d.videos&&String(d.adsRange)===String(d.videosRange)?num(d.ads)+' ad views in the same window. ':''}A trailer, not the whole movie.`,
   `<g class="orbit">${burst(267,24,.88,ink)}</g>${circle(300,300,171,pink)}<path class="bounce" d="M252 192 418 300 252 408Z"/>`);
-const musicRows=d.songs.length?d.songs:(d.tracks||[]).map(t=>[t.title,t.count,t.dates]);
+const musicRows=d.songs;
 if(musicRows.length){
   const tie=musicRows.filter(row=>row[1]===musicRows[0][1]).length;
-  const named=d.songs.length>0;
-  add(named?'Top story songs':'On repeat',blue,lime,musicRows[0][1]+'×',
-    tie>1?`${tie} ${named?'songs':'clips'} tied for first.`:'Your most frequent story '+(named?'song.':'clip.'),
-    named?'Ranked by stories with an explicit track title.': 'Matching audio, labelled by genre. Tap a row to play it on repeat.',
+  add('Top story songs',blue,lime,musicRows[0][1]+'×',
+    tie>1?`${tie} songs tied for first.`:'Your most frequent story song.',
+    'Ranked by stories with an explicit track title.',
     podium(musicRows.slice(0,6),lime,true));
 }
 if(d.genres.length) add('Your story soundtrack',pink,lime,d.genres[0][1],
   'stories tagged '+escapeText(d.genres[0][0])+'.',
-  'Your biggest genre. Even the most ordinary walk to the shops deserves a closing credits sequence.',cassette());
+  'Your biggest genre. Even the walk to the shops deserves a closing credits sequence.',cassette());
 if(d.stories>30&&d.posts>0&&d.stories>d.posts*10) add('Your posting personality',orange,lime,'24h',
   'The Disappearing Act.',
   `${num(d.stories)} stories. ${num(d.posts)} grid ${d.posts===1?'post':'posts'}. You treat the feed like a museum and Stories like a group chat.`,trophy());
@@ -128,44 +127,28 @@ function answer(choice){
   $('p').textContent=(choice===0?'Nailed it! ':choice===-1?'':'Plot twist! ')+icon+' took the crown.';
   $('small').textContent='Your DM podium  •  '+d.emojis.map(([e,n])=>e+' '+num(n)).join('   /   ');
   $('.choices').remove();
+  confetti($('.art'),pink);
   $('.art svg').innerHTML=sticker(icon,cream);
   if(playing){clearTimeout(timer);timer=setTimeout(()=>show(index+1),5000)}
 }
 function show(n){
+  const previous=index;
   index=(n+pages.length)%pages.length;
   const p=pages[index], last=index===pages.length-1;
   play(playing&&!last&&index!==0);
   document.body.style.setProperty('--bg',p.bg);
   document.body.style.setProperty('--accent',p.accent);
-  const old=main.querySelector('article:not(.leaving)');
-  if(old&&!reduced){
-    const art=old.querySelector('.art'), box=art.getBoundingClientRect();
-    const ghost=document.createElement('div');
-    ghost.className='leaving';
-    Object.assign(ghost.style,{left:box.x+'px',top:box.y+'px',width:box.width+'px'});
-    ghost.append(art.firstElementChild);
-    ghost.setAttribute('aria-hidden','true');
-    document.body.append(ghost);
-    setTimeout(()=>ghost.remove(),420);
-  }
-  main.innerHTML=`<article><div class="copy">
+  const old=main.querySelector("article");
+  transition(old,n<previous,p.accent);
+  main.innerHTML=`<article data-bg="${p.bg}"><div class="copy">
     <div class="kicker">${index?p.title:range([d.start,d.end])}</div>
+    ${!index&&d.wideRange?'<div class="rangeWarning" role="status">Heads up! This recap includes older years.</div>':''}
     ${index?`<h2>${num(p.value)}</h2><p>${p.line}</p><small>${p.sub}</small>`:'<h1>Insta<br>Wrapped</h1>'}
     ${!index||last?`<button class="cta">${last?'Replay':'Play my year'} <b>${last?'↻':'→'}</b></button>`:''}</div>
     <div class="art" aria-hidden="true"><svg viewBox="0 0 600 600" fill="${ink}">
     <defs><linearGradient id="shine"><stop stop-color="white" stop-opacity=".24"/><stop offset="1" stop-color="white" stop-opacity=".03"/></linearGradient></defs>
     ${p.art}</svg></div></article>`;
-  if(p.title==='On repeat'||p.title==='Top story songs'){
-    for(const row of main.querySelectorAll('[data-track]')){
-      $('.art').removeAttribute('aria-hidden');
-      row.onclick=()=>{
-        choose(Number(row.dataset.track));
-        notify('Looping clip '+(Number(row.dataset.track)+1));
-      };
-      row.onkeydown=e=>{
-        if(e.key==='Enter'||e.code==='Space'){e.preventDefault();e.stopPropagation();row.onclick()}
-      };
-    }
+  if(p.title==='Your story soundtrack'||p.title==='Top story songs'){
     const button=document.createElement('button');
     button.className='pick';
     button.textContent='♫  Choose music';
@@ -183,7 +166,10 @@ function show(n){
     });
     $('.copy').append(group);
   }
-  if($('main .cta')) $('main .cta').onclick=()=>{show(1);play(!reduced)};
+  if($('main .cta')) $('main .cta').onclick=()=>{
+    if(!index && !touchedSound && tracks.length)sound(true,true);
+    show(1);play(!reduced);
+  };
   $('#prev').disabled=!index;
   $('#next').setAttribute('aria-label',last?'Back to cover':'Next chapter');
   $('#count').textContent=String(index+1).padStart(2,'0')+' / '+pages.length;
@@ -195,11 +181,13 @@ function show(n){
       else b.removeAttribute('aria-current');
     });
   }
+  directScene(p,!old);
+  moveRanks(previous,index);
   cancelAnimationFrame(frame);
   if(!reduced&&typeof p.value==='number'){
-    const heading=$('h2'), start=performance.now();
+    const heading=$('h2'), start=performance.now()+360;
     function tick(t){
-      const progress=Math.max(0,Math.min(1,(t-start)/900));
+      const progress=Math.max(0,Math.min(1,(t-start)/1360));
       heading.textContent=num(Math.round(p.value*(1-(1-progress)**4)));
       if(progress<1)frame=requestAnimationFrame(tick);
     }
@@ -219,6 +207,7 @@ $('#menu').onclick=()=>{play(false);menu.showModal()};
 $('#prev').onclick=()=>show(Math.max(0,index-1));
 $('#next').onclick=()=>show(index+1);
 auto.onclick=()=>{
+  if(!index&&!touchedSound&&tracks.length)sound(true,true);
   if(!index||index===pages.length-1)show(1);
   play(!playing);
 };
@@ -254,3 +243,4 @@ function pulse(){
   step++;
 }
 show(0);
+attachTilt();

@@ -81,7 +81,7 @@ def mix(folder, candidates):
     root = Path(folder).resolve()
     groups = []
     seen = set()
-    for uri, stamp, tags, title in candidates:
+    for uri, stamp, tags in candidates:
         path = (root / uri).resolve()
         if (not path.is_relative_to(root) or path.suffix.lower() not in (".mp4", ".mov")
                 or path in seen or not path.is_file()):
@@ -96,7 +96,7 @@ def mix(folder, candidates):
                 group["dates"].append(stamp)
                 break
         else:
-            groups.append(dict(sig=sig, path=path, dates=[stamp], tags=tags, title=title))
+            groups.append(dict(sig=sig, path=path, dates=[stamp], tags=tags))
 
     groups.sort(key=lambda g: (len(g["dates"]), len(g["sig"])), reverse=True)
     rate = 32000
@@ -118,6 +118,6 @@ def mix(folder, candidates):
         if encoded.returncode or not encoded.stdout:
             continue
         dates = sorted(datetime.fromtimestamp(t).date().isoformat() for t in group["dates"])
-        tracks.append(dict(title=group["title"], dates=dates, count=len(dates),
+        tracks.append(dict(dates=dates, count=len(dates),
                            audio=base64.b64encode(encoded.stdout).decode("ascii")))
     return {"tracks": tracks} if tracks else {}

@@ -9,8 +9,8 @@ from .stats import analyze
 def render(stats):
     here = Path(__file__).parent
     page = (here / "story.html").read_text("utf8")
-    for ext in ("css", "js", "art", "export", "player"):
-        path = here / (f"{ext}.js" if ext in ("art", "export", "player") else f"story.{ext}")
+    for ext in ("css", "js", "art", "export", "player", "motion"):
+        path = here / (f"{ext}.js" if ext in ("art", "export", "player", "motion") else f"story.{ext}")
         page = page.replace("{{" + ext + "}}", path.read_text("utf8"))
     return page.replace("{{data}}", json.dumps(stats).replace("<", "\\u003c"))
 

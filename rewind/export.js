@@ -2,6 +2,7 @@
 async function storyPNG() {
   const page=pages[index], cover=index===0;
   const svg=$('.art svg').cloneNode(true);
+  svg.style.removeProperty('transform');
   svg.setAttribute('xmlns','http://www.w3.org/2000/svg');
   svg.setAttribute('width','1200');
   svg.setAttribute('height','1200');
@@ -38,7 +39,8 @@ async function storyPNG() {
   text($('.kicker').textContent.toUpperCase(),248,33,700);
   let bottom;
   if(cover){
-    text('Insta',484,248);
+    if(d.wideRange)text('Includes records from earlier years',310,32,700);
+    text('Insta',484,228);
     text('Wrapped',686,221);
     bottom=718;
   }else{

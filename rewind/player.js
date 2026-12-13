@@ -1,9 +1,12 @@
 const player=$('#player'), audio=new Audio();
 const tracks=d.tracks||[];
-let selected=tracks.length?'mix':'synth', current=0, localURL, enabled=false;
-const names=tracks.map(t=>t.title+'  ·  '+t.dates.map(s=>date(s).replace(/, [0-9]+$/,'')).join(' / '));
+const most=Math.max(0,...tracks.map(t=>t.count));
+const winners=tracks.map((t,i)=>i).filter(i=>tracks[i].count===most);
+let current=winners[Math.floor(Math.random()*winners.length)]??0;
+let selected=tracks.length?current:'synth', localURL, enabled=false, touchedSound=false;
+const names=tracks.map(t=>t.dates.map(s=>date(s).replace(/, [0-9]+$/,'')).join(' / '));
 $('#explain').textContent=tracks.length
-  ? 'Choose a loop or play the mix. Clips are labelled by title when available, otherwise by genre and story dates.'
+  ? 'Story dates identify each clip. Your most repeated audio loops by default. Ties are picked at random.'
   : 'Play the built-in beat or pick an audio file from this device.';
 function options(){
   $('#tracks').replaceChildren();
@@ -29,7 +32,7 @@ async function sound(on,reload=false){
   enabled=on;
   audio.pause();
   if(beat){clearInterval(beat);beat=null}
-  if(ctx)ctx.suspend();
+  if(ctx&&!on)ctx.suspend();
   try{
     if(on && selected==='synth'){
       ctx??=new AudioContext();
@@ -39,7 +42,12 @@ async function sound(on,reload=false){
       audio.volume=.58;
       audio.loop=selected!=='mix';
       if(reload||!audio.src)audio.src=selected==='file'?localURL:'data:audio/mpeg;base64,'+tracks[current].audio;
+      if(!reduced && window.AudioContext){
+        ctx??=new AudioContext();
+        await ctx.resume();
+      }
       await audio.play();
+      if(ctx)reactiveSound(ctx,audio);
     }
     report();
   }catch(e){
@@ -50,6 +58,7 @@ async function sound(on,reload=false){
   }
 }
 function choose(id){
+  touchedSound=true;
   selected=id;
   current=typeof id==='number'?id:0;
   options();
@@ -69,5 +78,5 @@ $('#local').onchange=e=>{
   choose('file');
 };
 $('#music').onclick=()=>{play(false);options();player.showModal()};
-$('#sound').onclick=()=>sound(!enabled);
+$('#sound').onclick=()=>{touchedSound=true;sound(!enabled)};
 document.onvisibilitychange=()=>{if(document.hidden){play(false);sound(false)}};

@@ -31,13 +31,13 @@ const path = require('node:path');
       assert.deepEqual(issues, [], 'Layout at '+width+'px: '+issues);
     }
     await page.setViewportSize({width:1100,height:680});
-    await page.emulateMedia({reducedMotion:'no-preference'});
+
     async function preview(name) {
       if (!process.env.PREVIEW) return;
       await page.waitForTimeout(950);
       await page.screenshot({path:'output/'+name+'.png'});
     }
-    await preview('cover');
+
     const results=await page.evaluate(async()=>{
       const sizes=[];
       for(let i=0;i<pages.length;i++){
@@ -50,6 +50,26 @@ const path = require('node:path');
       return sizes;
     });
     assert.ok(results.every(([w,h])=>w===1080&&h===1920));
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await page.reload();
+    await preview('cover');
+    await page.click('main .cta');
+    if(await page.evaluate(()=>tracks.length>0)){
+      await page.waitForFunction(()=>audio.loop&&audio.currentTime>0&&tracks[current].count===most);
+      await page.click('#sound');
+    }
+    await page.waitForTimeout(1800);
+    await page.evaluate(()=>{play(false);show(0)});
+    const rank=await page.evaluate(()=>pages.findIndex(p=>p.title==='In the DMs'));
+    if(rank>=0){
+      await page.evaluate(i=>show(i),rank);
+      await page.waitForTimeout(840);
+      await page.click('#next');
+      await page.waitForTimeout(1300);
+      assert.equal(await page.locator('.outgoing').count(),0);
+    }
+    await page.evaluate(()=>{play(false);show(0)});
+    await page.waitForTimeout(800);
     const download=page.waitForEvent('download');
     await page.click('#save');
     const file=await download;
@@ -64,15 +84,8 @@ const path = require('node:path');
     }
     await page.keyboard.press('Escape');
     await page.click('#sound');
-    if(await page.evaluate(()=>tracks.length>0&&!d.songs.length)){
-      await page.evaluate(()=>show(pages.findIndex(p=>p.title==='On repeat')));
-      await page.click('[data-track="0"]');
-      await page.waitForFunction(()=>audio.loop && enabled && audio.currentTime>0);
-      await page.click('#sound');
-      await page.evaluate(()=>show(0));
-    }
     if(process.env.PREVIEW){
-      for(const title of ['The streak','On repeat','Rush hour','Gossip & Meme Partners']){
+      for(const title of ['The streak','Your posting streak','The AI boom','Your story soundtrack']){
         if(await page.evaluate(t=>pages.some(x=>x.title===t),title)){
           await page.evaluate(t=>show(pages.findIndex(x=>x.title===t)),title);
           await page.waitForTimeout(1000);
@@ -83,18 +96,18 @@ const path = require('node:path');
     }
     await page.click('#sound');
     await page.click('#sound');
-    await page.click('.cta');
+    await page.click('main .cta');
     await page.click('#auto');
     if (await page.locator('#list [aria-label="Emoji pop quiz"]').count()) {
       await page.click('#menu');
       await page.click('#list [aria-label="Emoji pop quiz"]');
-      await page.click('.choices button:first-child');
+      await page.click('main .choices button:first-child');
       await preview('quiz');
-      assert.equal(await page.locator('.choices').count(),0);
+      assert.equal(await page.locator('main .choices').count(),0);
     }
     await page.click('#menu');
     await page.click('#list button:last-child');
-    assert.equal(await page.locator('.cta').innerText().then(t=>t.startsWith('Replay')),true);
+    assert.equal(await page.locator('main .cta').innerText().then(t=>t.startsWith('Replay')),true);
     assert.deepEqual(errors,[]);
     console.log('Browser checks passed');
   } finally {
