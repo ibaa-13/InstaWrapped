@@ -98,3 +98,23 @@ function robot(){
     </g><g transform="translate(432 457) rotate(-12)"><g class="float"><rect x="-106" y="-45" width="212" height="90" rx="45" fill="${pink}" stroke="${ink}" stroke-width="6"/>${label('HUMAN',0,15,43)}</g></g>
     ${star(101,108,.81)}${star(489,80,.56,cream)}`;
 }
+
+function microphone(){
+  return `<g class="audioLines">${loop(31,i=>{
+    const height=64+174*(.5+.5*Math.sin(i*2.7))**2;
+    return `<rect class="wave" style="animation-delay:-${i*.13}s" x="${20+i*18.3}" y="${300-height/2}" width="11" height="${height}" rx="6"/>`;
+  })}</g>
+  <g transform="rotate(12 300 300)"><g class="mic">
+    <path d="M164 246V275a136 136 0 0 0 272 0v-29M300 414v92M228 507h144" fill="none" stroke="${ink}" stroke-width="28" stroke-linecap="round"/>
+    <rect x="197" y="49" width="206" height="321" rx="103" fill="${lime}" stroke="${ink}" stroke-width="10"/>
+    ${loop(4,i=>`<path d="M201 ${148+i*24}h45 M399 ${148+i*24}h-45" stroke="${ink}" stroke-width="10" stroke-linecap="round"/>`)}
+    <g transform="translate(105 82) scale(.65)">${face}</g>
+  </g></g>${star(105,112,1,cream)}${star(494,426,.85)}
+  <g transform="translate(439 113) rotate(-12)"><g class="float">
+    <rect x="-70" y="-32" width="140" height="64" rx="32" fill="${cream}" stroke="${ink}" stroke-width="5"/>
+    <circle class="record" cx="-39" cy="0" r="12" fill="${orange}"/>${label('REC',15,11,31)}</g></g>`;
+}
+function moon(){
+  return `${circle(300,300,234)}${circle(300,300,181,cream)}${circle(376,226,161)}
+    ${star(367,233,1.3,lime)}${star(438,132,.6,pink)}${star(94,453,.92)}`;
+}

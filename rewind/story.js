@@ -48,13 +48,9 @@ if(d.posting){
   add('Your posting streak',orange,lime,days,days===1?'day of posting at a time.':'days in a row with a story or post.',
     range([start,end])+'. '+(days>6?'You had a longer run than some Netflix shows.':'A mini-series. Short, sweet and absolutely no filler.'),flame());
 }
-if(d.messages) add('In the DMs',blue,lime,d.messages,`messages across ${d.threads} chats.`,
-  'Top chats by messages sent + received, including groups.'+(d.sentTo.length?' Next up, just your outgoing DMs.':''),
+if(d.messages) add('In the DMs',blue,lime,d.messages,`messages across ${num(d.threads)} chats.`,
+  (d.sent?`You sent ${num(d.sent)}. `:'')+'Ranked by sent + received, including groups.',
   podium(d.combined,lime));
-if(d.sentTo.length) add('Your DM regulars',pink,lime,d.sentTo[0][1],
-  'messages sent to your #1.',
-  'Your top one-to-one chats by messages sent. At this point you could have just written a book together.',
-  podium(d.sentTo,lime));
 if(d.sharedTo.length) add('Gossip & Meme Partners',lime,pink,d.sharedTo[0][1],
   'shares sent to your #1.',
   'Your most trusted distribution list. “Don’t send this to anyone” has entered the chat.',
@@ -64,8 +60,16 @@ if(d.laughs) add('The laugh track',orange,cream,d.laughs,'messages with a “jaj
 const quiz = d.emojis.length===3 && d.emojis[0][1]>d.emojis[1][1] ? pages.length : -1;
 if(quiz>=0) add('Emoji pop quiz',cream,pink,'Guess!','Which emoji did you type most in DMs?',
   'Pick your tiny emotional support character.',sticker('?',pink));
-if(d.shares) add('The delivery service',pink,lime,d.shares,'shares sent in the DMs.',
-  `Your love language is “this reminded me of you.” ${d.voice?'Voice clips sent? Just '+num(d.voice)+'.':''}`,
+function voiceLine(count){
+  if(count<5)return 'Your voice is a limited edition. The rest of the year was subtitled.';
+  if(count<30)return 'Every now and then, a story needed the original cast.';
+  if(count<100)return 'You gave your friends a podcast. They never found the unsubscribe button.';
+  return 'Your friends know the sound of your voice at 2× speed better than at 1×.';
+}
+if(d.voice) add('Mic check',pink,lime,d.voice,d.voice===1?'voice note sent.':'voice notes sent.',
+  voiceLine(d.voice),microphone());
+if(d.shares&&year!=='2026') add('The delivery service',pink,lime,d.shares,'shares sent in the DMs.',
+  'Your love language is “this reminded me of you.”',
   `<g class="float">${loop(6,i=>`<path d="M45 222L555 66 351 542 254 316Z M254 316 555 66" transform="translate(${-i*8} ${i*11}) scale(.96)" stroke="${ink}" stroke-width="6" fill="${i===5?lime:cream}"/>`)}</g>${star(128,108,1)}${star(470,427,1,cream)}`);
 if(d.shares&&year==='2026') add('The AI boom',blue,lime,'$0',
   'in venture funding.',
@@ -83,7 +87,7 @@ if(d.actions){
     `${num(d.hours[hour])} actions in that hour across the year. You logged ${num(d.night)} between midnight and 5 AM. Sleep sent a follow request.`,
     dial(d.hours,lime));
 }
-if(d.chatPeak) add('Inbox overload',pink,cream,d.chatPeak[1],`messages on ${date(d.chatPeak[0])}.`,
+if(d.chatPeak && d.chatPeak[1]>=100) add('Inbox overload',pink,cream,d.chatPeak[1],`messages on ${date(d.chatPeak[0])}.`,
   'Sent and received in a single day. Somewhere, a group of three typing dots is asking for overtime.',chatArt());
 if(d.videos||d.ads) add('A short sample',lime,pink,d.videos||d.ads,d.videos?'video views logged.':'ad views logged.',
   `${range(d.videosRange||d.adsRange)} only. ${d.ads&&d.videos&&String(d.adsRange)===String(d.videosRange)?num(d.ads)+' ad views in the same window. ':''}A trailer, not the whole movie.`,
@@ -99,6 +103,8 @@ if(musicRows.length){
 if(d.genres.length) add('Your story soundtrack',pink,lime,d.genres[0][1],
   'stories tagged '+escapeText(d.genres[0][0])+'.',
   'Your biggest genre. Even the walk to the shops deserves a closing credits sequence.',cassette());
+if(d.night>=100 && d.night>=d.actions*.15) add('After hours',blue,lime,d.night,
+  'actions between midnight and 5 AM.','You and the moon were running the night shift. One of you was getting paid in sunlight.',moon());
 if(d.stories>30&&d.posts>0&&d.stories>d.posts*10) add('Your posting personality',orange,lime,'24h',
   'The Disappearing Act.',
   `${num(d.stories)} stories. ${num(d.posts)} grid ${d.posts===1?'post':'posts'}. You treat the feed like a museum and Stories like a group chat.`,trophy());
@@ -155,6 +161,7 @@ function show(n){
     button.onclick=()=>$('#music').click();
     $('.copy').append(button);
   }
+  if(p.title==='In the DMs'&&d.sentTo.length)dmSwitch();
   if(index===quiz){
     const group=document.createElement('div');
     group.className='choices';
@@ -182,7 +189,8 @@ function show(n){
     });
   }
   directScene(p,!old);
-  moveRanks(previous,index);
+  if(main.dataset.sent!=='true')moveRanks(previous,index);
+  main.dataset.sent='false';
   cancelAnimationFrame(frame);
   if(!reduced&&typeof p.value==='number'){
     const heading=$('h2'), start=performance.now()+360;
@@ -193,6 +201,30 @@ function show(n){
     }
     frame=requestAnimationFrame(tick);
   }
+}
+function dmSwitch(){
+  const controls=document.createElement('div');
+  controls.className='dmSwitch';
+  const bySent=document.createElement('button'), both=document.createElement('button');
+  controls.append(both,bySent);
+  both.textContent='All messages';
+  bySent.textContent='Sent by you';
+  function select(sent,refresh){
+    bySent.setAttribute('aria-pressed',String(sent));
+    both.setAttribute('aria-pressed',String(!sent));
+    if(!refresh)return;
+    play(false);
+    cancelAnimationFrame(frame);
+    $('main h2').textContent=num(d.messages);
+    $('main small').textContent=sent?
+      `You sent ${num(d.sent)} overall. Ranked by your sends in one-to-one chats.`:pages[index].sub;
+    $('main .art svg').innerHTML=podium(sent?d.sentTo:d.combined,lime);
+    main.dataset.sent=String(sent);
+  }
+  select(false,false);
+  both.onclick=()=>select(false,true);
+  bySent.onclick=()=>select(true,true);
+  $('.copy').append(controls);
 }
 pages.forEach((p,i)=>{
   for(const parent of [$('nav'),$('#list')]){
