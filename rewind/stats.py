@@ -6,7 +6,8 @@ from pathlib import Path
 import re
 
 from .places import location, map_summary
-from .music import clean, metadata, mix, story_video
+from .media import export_file, portrait
+from .music import clean, metadata, mix
 
 
 SOURCES = {
@@ -63,14 +64,24 @@ def emoji_counts(text):
         r"[\U0001F300-\U0001F3FA\U0001F400-\U0001FAFF\u2600-\u27BF]", text))
 
 
-def analyze(folder, *, names=False, story_audio=False, auto_install=False):
+def analyze(folder, *, names=False, profile_photo=True, story_audio=False, auto_install=False):
     people, candidates, titles_by_thread = {}, [], {}
+    photos = []
     locations, post_metadata, located_posts = [], [], set()
     genres, songs = Counter(), Counter()
     events = {key: [] for key in SOURCES.values()}
     participants, chats = Counter(), {}
     for path in sorted(Path(folder).rglob("*.json")):
         name = re.sub(r"_\d+$", "", path.stem)
+        if profile_photo and name == "profile_photos":
+            try:
+                entries = records(json.loads(path.read_bytes()))
+            except (ValueError, OSError):
+                continue
+            for row in entries:
+                if isinstance(row, dict) and isinstance(row.get("uri"), str):
+                    photos.append((timestamp(row) or 0, path, row["uri"]))
+            continue
         if name not in SOURCES and name != "message":
             continue
         data = json.loads(path.read_bytes())
@@ -104,11 +115,13 @@ def analyze(folder, *, names=False, story_audio=False, auto_install=False):
                     genres.update(tags)
                     songs.update(titles)
                     if story_audio and (tags or titles) and isinstance(row.get("uri"), str):
-                        video = story_video(folder, path, row["uri"])
+                        video = export_file(folder, path, row["uri"], (".mp4", ".mov"))
                         if video:
                             candidates.append((video, stamp, set(tags + titles)))
 
     stats = {key: len(values) for key, values in events.items()}
+    if photo := portrait(folder, photos):
+        stats["portrait"] = photo
     stats.update(genres=genres.most_common(5), songs=songs.most_common(5))
     metadata_only = not events['posts']
     for stamp, point in post_metadata:

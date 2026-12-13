@@ -60,7 +60,28 @@ const path = require('node:path');
       };
       for(let i=0;i<pages.length;i++){
         show(i);
+        const portrait=main.querySelector('image.portrait');
+        const expected=!!d.portrait&&(i===0||i===pages.length-1);
+        if(!!portrait!==expected)throw Error('Unexpected profile photo placement');
         const image=await createImageBitmap(await storyPNG());
+        if(portrait){
+          // Confirm the browser paints the nested raster when exporting the SVG.
+          const canvas=document.createElement('canvas');
+          canvas.width=1080;canvas.height=1920;
+          const ctx=canvas.getContext('2d');
+          ctx.drawImage(image,0,0);
+          portrait.setAttribute('visibility','hidden');
+          const blank=await createImageBitmap(await storyPNG());
+          portrait.removeAttribute('visibility');
+          credits--;
+          ctx.globalCompositeOperation='difference';
+          ctx.drawImage(blank,0,0);
+          blank.close();
+          const pixels=ctx.getImageData(0,0,1080,1920).data;
+          let changed=0;
+          for(let j=0;j<pixels.length;j+=4)if(pixels[j]+pixels[j+1]+pixels[j+2]>24)changed++;
+          if(changed<5000)throw Error('Profile photo missing from PNG');
+        }
         sizes.push([image.width,image.height]);
         image.close();
       }
@@ -93,6 +114,7 @@ const path = require('node:path');
     assert.equal(await page.evaluate(()=>pages.some(p=>p.title==='Your DM regulars')),false);
     await page.emulateMedia({reducedMotion:'no-preference'});
     await page.reload();
+    if(process.env.PREVIEW)await page.waitForTimeout(1500);
     await preview('cover');
     const saves=page.locator('nav [aria-label="For later"]');
     if(await saves.count()){

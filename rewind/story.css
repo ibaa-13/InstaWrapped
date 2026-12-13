@@ -261,3 +261,13 @@ h1 b{display:inline-block;font-weight:inherit;transform-origin:50% 95%;animation
   .finale .art{width:min(74vw,34dvh)}
   .finale h2{font-size:min(8vw,6dvh)}
 }
+
+.lensPhoto{transform-origin:300px 357px;animation:focusPhoto .85s 1.29s cubic-bezier(.2,.82,.24,1.18) backwards}
+@keyframes focusPhoto{
+  0%{opacity:0;transform:scale(.03) rotate(-38deg)}
+  48%{opacity:1;transform:scale(1.08) rotate(5deg)}
+  100%{transform:scale(1)}
+}
+.dreamPhoto{transform-origin:390px 247px;animation:dreamPop .85s 1.05s cubic-bezier(.2,1.42,.38,1) backwards,dreamFloat 5s 1.9s ease-in-out infinite}
+@keyframes dreamPop{from{opacity:0;transform:scale(.04) rotate(-18deg)}}
+@keyframes dreamFloat{50%{transform:translate(3px,-12px) rotate(3deg)}}

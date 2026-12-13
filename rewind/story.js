@@ -194,6 +194,11 @@ function show(n){
     <div class="art" aria-hidden="true"><svg viewBox="0 0 600 600" fill="${ink}">
     <defs><linearGradient id="shine"><stop stop-color="white" stop-opacity=".24"/><stop offset="1" stop-color="white" stop-opacity=".03"/></linearGradient></defs>
     ${p.art}</svg></div></article>`;
+  const photo=main.querySelector('image.portrait');
+  if(photo)photo.addEventListener('error',()=>{
+    delete d.portrait;
+    if(main.contains(photo))main.querySelector('.art svg').innerHTML=last?sleepyPhone():instantCamera();
+  },{once:true});
   if(p.title==='Your story soundtrack'||p.title==='Top story songs'){
     const button=document.createElement('button');
     button.className='pick';

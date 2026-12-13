@@ -2,7 +2,6 @@
 from collections import Counter
 from datetime import datetime
 import base64
-from pathlib import Path
 import random
 import subprocess
 
@@ -71,22 +70,6 @@ def similar(np, a, b):
         n = min(len(x), len(y))
         return n >= 100 and (x[:n] * y[:n]).sum(1).mean() > .72
     return False
-
-
-def story_video(root, source, uri):
-    """Try paths relative to the export root, including nested ZIP directories."""
-    root = Path(root).resolve()
-    relative = Path(uri)
-    if (relative.anchor or ".." in relative.parts or
-            relative.suffix.lower() not in (".mp4", ".mov")):
-        return None
-    for parent in source.resolve().parents:
-        if not parent.is_relative_to(root):
-            break
-        candidate = (parent / relative).resolve()
-        if candidate.is_relative_to(root) and candidate.is_file():
-            return candidate
-    return None
 
 
 def mix(candidates, *, auto_install=False):

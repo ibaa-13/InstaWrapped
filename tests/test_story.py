@@ -74,6 +74,24 @@ class StoryTests(unittest.TestCase):
         self.assertIn("const outlines=[", html)
         self.assertNotIn("1.123456", html)
 
+    def test_latest_available_profile_photo(self):
+        import base64
+        self.put("export/stories.json", [{"creation_timestamp": self.stamp}])
+        pixel = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="
+        (self.root / "export/avatar.png").write_bytes(base64.b64decode(pixel))
+        (self.root / "export/bad.jpg").write_bytes(b"not a photo")
+        self.put("export/activity/media/profile_photos.json", {"ig_profile_picture": [
+            {"creation_timestamp": 123, "uri": "avatar.png"},
+            {"creation_timestamp": 456, "uri": "missing.jpg"},
+            {"creation_timestamp": 789, "uri": "bad.jpg"}]})
+        stats = analyze(self.root)
+        self.assertEqual(stats["portrait"], "data:image/png;base64," + pixel)
+        self.assertEqual(stats["year"], 2024)
+        self.assertFalse(stats["wideRange"])
+        self.assertNotIn("portrait", analyze(self.root, profile_photo=False))
+        self.put("export/activity/media/profile_photos.json", [{"uri": "../../avatar.png"}])
+        self.assertNotIn("portrait", analyze(self.root))
+
     def test_no_input(self):
         with self.assertRaises(ValueError):
             analyze(self.root)

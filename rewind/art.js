@@ -119,6 +119,26 @@ function moon(){
     ${star(367,233,1.3,lime)}${star(438,132,.6,pink)}${star(94,453,.92)}`;
 }
 
+function avatar(id,x,y,r){
+  return `<clipPath id="${id}"><circle cx="${x}" cy="${y}" r="${r}"/></clipPath>
+    <image class="portrait" href="${d.portrait}" clip-path="url(#${id})"
+      x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}" preserveAspectRatio="xMidYMid slice"/>`;
+}
+
+function dreamPhoto(){
+  return `<g class="dreamPhoto">
+    ${circle(390,247,12,ink)}${circle(390,247,8,cream)}
+    ${circle(413,218,19)}${circle(413,218,14,cream)}
+    ${circle(482,135,105)}${circle(477,128,105)}${circle(477,128,98,cream)}
+    ${circle(477,128,87,ink)}${avatar('dreamCrop',477,128,82)}
+    <g transform="translate(546 190) rotate(-22)">
+      ${circle(0,0,37)}${circle(0,0,32,lime)}
+      <path d="M0-23A23 23 0 1 0 22 7Q-6 8 0-23Z"/>
+    </g>
+    ${star(401,54,.52,cream)}
+  </g>`;
+}
+
 function sleepyPhone(){
   return `<g class="halo">
     ${circle(300,304,271,'#423287')}
@@ -149,7 +169,8 @@ function sleepyPhone(){
       ${star(187,428,.48,cream)}${star(289,474,.45,cream)}${star(396,423,.56,cream)}
     </g>
   </g>
-  ${loop(3,i=>`<g transform="translate(${444+i*43} ${180-i*49})"><g class="zzz" style="--i:${i}">${label('Z',0,0,37+i*12,cream)}</g></g>`)}`;
+  ${d.portrait?dreamPhoto():''}
+  ${loop(3,i=>`<g transform="translate(${d.portrait?130-i*42:444+i*43} ${180-i*49})"><g class="zzz" style="--i:${i}">${label('Z',0,0,37+i*12,cream)}</g></g>`)}`;
 }
 
 // The printed year and the camera stay visible in the static Story export.
@@ -180,6 +201,11 @@ function instantCamera(){
     <g class="iris">${circle(300,357,92,cream)}
       <g class="pupil">${circle(300,357,63)}${circle(319,334,17,cream)}${circle(287,362,8,blue)}</g>
     </g>
+    ${d.portrait?`<g class="lensPhoto">
+      ${circle(300,357,108,cream)}${circle(300,357,101)}
+      <g transform="rotate(10 300 357)">${avatar('lensCrop',300,357,95)}</g>
+      <path d="M218 306Q234 278 263 268" fill="none" stroke="${cream}" stroke-width="6" stroke-linecap="round"/>
+      ${star(385,415,.45,cream)}</g>`:''}
     ${loop(4,i=>`<rect x="${444+i*16}" y="436" width="8" height="36" rx="4"/>`)}
     <g transform="translate(470 236)"><g class="glint"><path d="M0-98L14-20 71-58 26-5 103 11 22 19 48 74 3 38-21 95-20 22-86 43-44-5-89-27-22-24Z" fill="${cream}"/></g></g>
     </g>
