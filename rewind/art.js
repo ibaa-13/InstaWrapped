@@ -118,3 +118,32 @@ function moon(){
   return `${circle(300,300,234)}${circle(300,300,181,cream)}${circle(376,226,161)}
     ${star(367,233,1.3,lime)}${star(438,132,.6,pink)}${star(94,453,.92)}`;
 }
+
+function sleepyPhone(){
+  return `<g class="dreamOrbit">
+    ${loop(22,i=>{
+      const a=2*Math.PI*i/22;
+      return circle(300+268*Math.cos(a),300+235*Math.sin(a),i%3===0?5:2.5,cream);
+    })}
+  </g>
+  ${star(85,151,.87,lime)}${star(510,351,.75,cream)}${star(171,59,.41,pink)}
+  <g class="bed">
+    <path d="M85 419Q46 347 139 350Q264 312 427 340Q560 315 515 408Q584 482 468 478Q277 537 141 493Q22 505 85 419Z" fill="${blue}" stroke="${ink}" stroke-width="10"/>
+    <g transform="rotate(-14 300 300)"><g class="sleeper">
+      <rect x="165" y="78" width="278" height="399" rx="57"/>
+      <rect x="154" y="66" width="277" height="396" rx="55" fill="${lime}" stroke="${ink}" stroke-width="10"/>
+      <rect x="245" y="86" width="95" height="18" rx="10"/>
+      <g class="sleepEyes" fill="none" stroke="${ink}" stroke-width="13" stroke-linecap="round">
+        <path d="M197 208q29 42 60 0M322 208q29 42 60 0"/>
+      </g>
+      ${circle(213,252,15,pink)}${circle(364,252,15,pink)}
+      <ellipse class="snore" cx="289" cy="270" rx="14" ry="17"/>
+    </g></g>
+    <g class="blanket">
+      <path d="M90 347Q119 307 238 332T475 316Q523 330 503 416Q499 540 316 532Q94 548 90 347Z" fill="${pink}" stroke="${ink}" stroke-width="10"/>
+      <path d="M99 371Q128 331 238 356T497 340" fill="none" stroke="${ink}" stroke-width="8"/>
+      ${star(187,428,.48,cream)}${star(289,474,.45,cream)}${star(396,423,.56,cream)}
+    </g>
+  </g>
+  ${loop(3,i=>`<g transform="translate(${444+i*43} ${180-i*49})"><g class="zzz" style="--i:${i}">${label('Z',0,0,37+i*12,cream)}</g></g>`)}`;
+}

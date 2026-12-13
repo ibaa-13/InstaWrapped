@@ -151,6 +151,16 @@ const path = require('node:path');
     await page.click('#menu');
     await page.click('#list button:last-child');
     assert.equal(await page.locator('main .cta').innerText().then(t=>t.startsWith('Replay')),true);
+    await page.waitForTimeout(2300);
+    assert.ok(await page.locator('main .stat').count()>0);
+    assert.equal(await page.locator('main h2').textContent(),'Stop doomscrolling.');
+    if(process.env.PREVIEW){
+      await page.screenshot({path:'output/ending.png'});
+      await page.setViewportSize({width:375,height:812});
+      await page.screenshot({path:'output/phone.png'});
+    }
+    await page.click('main .cta');
+    assert.equal(await page.evaluate(()=>index),1);
     assert.deepEqual(errors,[]);
     console.log('Browser checks passed');
   } finally {

@@ -40,6 +40,7 @@ const pages=[];
 function add(title,bg,accent,value,line,sub,art){
   pages.push({title,bg,accent,value,line,sub,art});
 }
+const noun=(n,word,plural=word+'s')=>n===1?word:plural;
 add('Your year',pink,lime,null,'', '',vinyl());
 const genre=d.genres[0];
 add('Your story soundtrack',blue,lime,genre?genre[1]:'♫',
@@ -54,50 +55,52 @@ if(musicRows.length){
     'Ranked by stories with an explicit track title.',
     podium(musicRows.slice(0,6),lime,true));
 }
-if(d.days) add('The streak',lime,pink,d.streak,'consecutive days with recorded actions.',
+if(d.days) add('The streak',lime,pink,d.streak,d.streak===1?'day at a time.':'consecutive days with recorded actions.',
   d.posting?'You showed up. But how often did you actually post?':'Darker squares mean more actions. Orange marks your busiest day.',calendarArt(d.calendar));
 if(d.posting){
   const [days,start,end]=d.posting;
-  add('Your posting streak',orange,lime,days,days===1?'day of posting at a time.':'days in a row with a story or post.',
-    range([start,end])+'. '+(days>6?'You had a longer run than some Netflix shows.':'A mini-series. Short, sweet and absolutely no filler.'),flame());
+  add('Your posting streak',orange,lime,days,days===1?'day in your longest posting run.':'days in a row with a story or post.',
+    range([start,end])+'. '+(days===1?'A limited series. One episode, no cliffhanger.':days>6?'You had a longer run than some Netflix shows.':'A mini-series. Short, sweet and absolutely no filler.'),flame());
 }
-if(d.messages) add('In the DMs',blue,lime,d.messages,`messages across ${num(d.threads)} chats.`,
+if(d.messages) add('In the DMs',blue,lime,d.messages,`${noun(d.messages,'message')} in ${num(d.threads)} ${noun(d.threads,'chat')}.`,
   (d.sent?`You sent ${num(d.sent)}. `:'')+'Ranked by sent + received, including groups.',
   podium(d.combined,lime));
 if(d.sharedTo.length) add('Gossip & Meme Partners',lime,pink,d.sharedTo[0][1],
-  'shares sent to your #1.',
-  'Your most trusted distribution list. “Don’t send this to anyone” has entered the chat.',
+  noun(d.sharedTo[0][1],'share')+' sent to your #1.',
+  d.sharedTo[0][1]===1?'The pilot episode of your meme exchange.':'Your most trusted distribution list. “Don’t send this to anyone” has entered the chat.',
   podium(d.sharedTo,pink));
-if(d.laughs) add('The laugh track',orange,cream,d.laughs,'messages with a “jaja” or “haha”.',
-  `Your longest typed laugh ran to ${d.laughLength} letters. A standing ovation from two keys.`,sticker('JAJA!',lime));
+if(d.laughs) add('The laugh track',orange,cream,d.laughs,noun(d.laughs,'message')+' with a “jaja” or “haha”.',
+  `Your longest typed laugh ran to ${d.laughLength} letters. ${d.laughLength<8?'A polite little chuckle.':'A standing ovation from two keys.'}`,sticker('JAJA!',lime));
 const quiz = d.emojis.length===3 && d.emojis[0][1]>d.emojis[1][1] ? pages.length : -1;
 if(quiz>=0) add('Emoji pop quiz',cream,pink,'Guess!','Which emoji did you type most in DMs?',
   'Pick your tiny emotional support character.',sticker('?',pink));
 function voiceLine(count){
-  if(count<5)return 'Your voice is a limited edition. The rest of the year was subtitled.';
+  if(count===1)return 'A surprise guest appearance from your vocal cords.';
+  if(count<5)return 'Your voice is a limited edition. The rest was subtitled.';
   if(count<30)return 'Every now and then, a story needed the original cast.';
   if(count<100)return 'You gave your friends a podcast. They never found the unsubscribe button.';
   return 'Your friends know the sound of your voice at 2× speed better than at 1×.';
 }
 if(d.voice) add('Mic check',pink,lime,d.voice,d.voice===1?'voice note sent.':'voice notes sent.',
   voiceLine(d.voice),microphone());
-if(d.shares&&year!=='2026') add('The delivery service',pink,lime,d.shares,'shares sent in the DMs.',
+if(d.shares&&year!=='2026') add('The delivery service',pink,lime,d.shares,noun(d.shares,'share')+' sent in the DMs.',
   'Your love language is “this reminded me of you.”',
   `<g class="float">${loop(6,i=>`<path d="M45 222L555 66 351 542 254 316Z M254 316 555 66" transform="translate(${-i*8} ${i*11}) scale(.96)" stroke="${ink}" stroke-width="6" fill="${i===5?lime:cream}"/>`)}</g>${star(128,108,1)}${star(470,427,1,cream)}`);
 if(d.shares&&year==='2026') add('The AI boom',blue,lime,'$0',
   'in venture funding.',
-  `You made ${num(d.shares)} recommendations by DM. Silicon Valley calls that an AI startup. Your friends call it “please, it’s 2 AM.”`,robot());
-if(d.stories) add('The director’s cut',lime,blue,d.stories,'stories published.',
+  d.shares<10?`You shared ${num(d.shares)} ${noun(d.shares,'post')} by DM. Your recommendation engine is still in private beta.`:
+  `You made ${num(d.shares)} recommendations by DM. Silicon Valley calls that an AI startup. ${d.shares>=100?'Your friends call it “please, it’s 2 AM.”':'You call it sending memes.'}`,robot());
+if(d.stories) add('The director’s cut',lime,blue,d.stories,noun(d.stories,'story','stories')+' published.',
   `You dropped ${d.storyPeak[1]} on ${date(d.storyPeak[0])}. ${d.posts?'Meanwhile, the grid got '+num(d.posts)+(d.posts===1?' post. ':' posts. '):''}Exclusively in cinemas for 24 hours.`,
   `<g class="float">${loop(5,i=>`<g transform="rotate(${i*9-22} 300 420)"><rect x="141" y="82" width="318" height="437" rx="46" stroke="${ink}" stroke-width="6" fill="${[pink,cream,orange,ink,blue][i]}"/>${i===4?circle(300,300,121,lime)+face+loop(8,j=>`<rect x="${168+j*34}" y="119" width="30" height="5" fill="white"/>`):''}</g>`)}</g>${star(523,378,1)}`);
-if(d.likes+d.hearts) add('Heart department',cream,pink,d.likes+d.hearts,'hearts handed out.',
-  `${num(d.hearts)} story likes and ${num(d.likes)} post likes. ${d.comments?'You also left '+num(d.comments)+' comments. ':''}A very hands-on approach to emotional support.`,heart);
-if(d.saves) add('For later',blue,lime,d.saves,'posts saved for later.',
+if(d.likes+d.hearts) add('Heart department',cream,pink,d.likes+d.hearts,noun(d.likes+d.hearts,'heart')+' handed out.',
+  `${[d.hearts&&num(d.hearts)+' story '+noun(d.hearts,'like'),d.likes&&num(d.likes)+' post '+noun(d.likes,'like')].filter(Boolean).join(' and ')}. ${d.comments?'You also left '+num(d.comments)+' '+noun(d.comments,'comment')+'. ':''}A very hands-on approach to emotional support.`,heart);
+if(d.saves) add('For later',blue,lime,d.saves,noun(d.saves,'post')+' saved for later.',
   'Later is a magical place where you have unlimited free time and all the ingredients.',flower('SAVE',lime));
-if(d.actions){
+if(d.actions>=10){
   const hour=d.hours.indexOf(Math.max(...d.hours));
-  add('Rush hour',orange,lime,(hour%12||12)+(hour<12?' AM':' PM'),'was your busiest hour.',
-    `${num(d.hours[hour])} actions in that hour across the year. You logged ${num(d.night)} between midnight and 5 AM. Sleep sent a follow request.`,
+  add('Rush hour',orange,lime,(hour%12||12)+(hour<12?' AM':' PM'),d.hours.filter(n=>n===d.hours[hour]).length>1?'was one of your busiest hours.':'was your busiest hour.',
+    `${num(d.hours[hour])} ${noun(d.hours[hour],'action')} in that hour. ${d.night===0?'Nothing between midnight and 5 AM. Your pillow won.':d.night<10?'Only '+num(d.night)+' between midnight and 5 AM. Sleep made the cut.':'You logged '+num(d.night)+' between midnight and 5 AM. Sleep sent a follow request.'}`,
     dial(d.hours,lime));
 }
 if(d.chatPeak && d.chatPeak[1]>=100) add('Inbox overload',pink,cream,d.chatPeak[1],`messages on ${date(d.chatPeak[0])}.`,
@@ -107,8 +110,30 @@ if(d.night>=100 && d.night>=d.actions*.15) add('After hours',blue,lime,d.night,
 if(d.stories>30&&d.posts>0&&d.stories>d.posts*10) add('Your posting personality',orange,lime,'24h',
   'The Disappearing Act.',
   `${num(d.stories)} stories. ${num(d.posts)} grid ${d.posts===1?'post':'posts'}. You treat the feed like a museum and Stories like a group chat.`,trophy());
-add('The credits',pink,lime,d.actions||d.messages,d.actions?'recorded actions.':'records in the spotlight.',
-  `${range([d.start,d.end])}. That’s a wrap. Go give your thumb a little stretch.`,vinyl());
+function highlights(data){
+  const entries=[
+    [data.messages,'message'],[data.stories,'story','stories'],
+    [data.likes+data.hearts,'heart'],[data.streak,'day streak','day streak'],
+    [data.saves,'saved post'],[data.voice,'voice note'],[data.shares,'share'],
+    [data.comments,'comment'],[data.days,'active day'],[data.threads,'chat']
+  ];
+  return entries.filter(([n])=>n>0).slice(0,4).map(([n,label,plural])=>
+    [num(n),noun(n,label,plural)]);
+}
+const recap=highlights(d);
+add('The credits','#30218b',lime,null,'Stop doomscrolling.','Go get some rest.',sleepyPhone());
+
+function finale(page){
+  const sides=[0,1].map(side=>`<div class="recap side${side}">${recap.map(([value,name],i)=>
+    i%2===side?`<div class="stat" style="--i:${i}"><strong>${value}</strong><span>${name}</span></div>`:'').join('')}</div>`);
+  return `<article class="finale" data-bg="${page.bg}">${sides[0]}
+    <div class="copy">
+      <div class="kicker">That’s a wrap · ${year}</div>
+      <h2>${page.line}</h2><p>${page.sub}</p>
+    </div>
+    <div class="art" aria-hidden="true"><svg viewBox="0 0 600 600" fill="${ink}">${page.art}</svg></div>
+    ${sides[1]}<button class="cta">Replay <b>↻</b></button></article>`;
+}
 
 const main=$('main'), menu=$('dialog'), auto=$('#auto');
 let reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -159,11 +184,12 @@ function show(n){
   document.body.style.setProperty('--accent',p.accent);
   const old=main.querySelector("article");
   transition(old,n<previous,p.accent);
-  main.innerHTML=`<article data-bg="${p.bg}"><div class="copy">
+  document.body.classList.toggle("night",last);
+  main.innerHTML=last?finale(p):`<article data-bg="${p.bg}"><div class="copy">
     <div class="kicker">${index?p.title:range([d.start,d.end])}</div>
     ${!index&&d.wideRange?'<div class="rangeWarning" role="status">Heads up! This recap includes older years.</div>':''}
     ${index?`<h2>${num(p.value)}</h2><p>${p.line}</p><small>${p.sub}</small>`:'<h1>Insta<br>Wrapped</h1>'}
-    ${!index||last?`<button class="cta">${last?'Replay':reduced?'Play with animations':'Play my year'} <b>${last?'↻':'→'}</b></button>`:''}</div>
+    ${!index?`<button class="cta">${reduced?'Play with animations':'Play my year'} <b>→</b></button>`:''}</div>
     <div class="art" aria-hidden="true"><svg viewBox="0 0 600 600" fill="${ink}">
     <defs><linearGradient id="shine"><stop stop-color="white" stop-opacity=".24"/><stop offset="1" stop-color="white" stop-opacity=".03"/></linearGradient></defs>
     ${p.art}</svg></div></article>`;

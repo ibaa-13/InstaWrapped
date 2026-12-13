@@ -35,6 +35,25 @@ async function storyPNG() {
     if(line)text(line,y,size,weight);
     return y;
   }
+  if(index===pages.length-1){
+    c.fillStyle=lime;
+    text('◀◀  REWIND    /    '+year,166,40);
+    text('THAT’S A WRAP',268,42,700);
+    c.fillStyle=cream;
+    text(page.line,402,110);
+    c.fillStyle=pink;
+    text(page.sub,509,88);
+    await image.decode();
+    c.drawImage(image,157,538,766,766);
+    recap.forEach(([value,label],i)=>{
+      const x=recap.length===1?540:297+(i%2)*486;
+      const y=1415+Math.floor(i/2)*166;
+      c.fillStyle=lime;c.font='900 92px Arial';c.fillText(value,x,y,450);
+      c.fillStyle=cream;c.font='bold 32px Arial';c.fillText(label.toUpperCase(),x,y+44,450);
+    });
+    c.fillStyle=cream;text(range([d.start,d.end]),1750,33,700);
+    return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject()));
+  }
   text('◀◀  REWIND    /    '+year,166,40);
   text($('.kicker').textContent.toUpperCase(),248,33,700);
   let bottom;

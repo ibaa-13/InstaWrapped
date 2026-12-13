@@ -67,6 +67,11 @@ function directScene(page,initial){
   reveal($('main p'),300);
   reveal($('main small'),490);
   reveal($('main button'),620);
+  if(index===pages.length-1){
+    reveal($('main h2'),160);
+    animatePart(art,[{opacity:0,transform:'translateY(55%) scale(.65)'},{opacity:1,transform:'none'}],1100,390,spring);
+    return;
+  }
   const heading=$('main h2');
   if(heading)animatePart(heading,[
     {translate:'-10% 30%',scale:'.85 .32',opacity:0},
@@ -108,7 +113,7 @@ function directScene(page,initial){
     node.animate([{rotate:'-42deg',scale:'0'},{rotate:'0deg',scale:'1'}],
       {duration:620,delay:base+380+i*95,easing:spring,fill:'backwards'});
   });
-  if(disc||title==='Your posting streak'||title==='Your posting personality'){
+  if(!index||title==='Your posting streak'||title==='Your posting personality'){
     confetti(art,page.accent,base+610);
   }
   if(title==='The director’s cut'){
@@ -227,6 +232,10 @@ function stageScene(page,previous){
   ctx.clearRect(0,0,innerWidth,innerHeight);
   if(reduced)return;
   const title=page.title;
+  if(index===pages.length-1){
+    nightSky(ctx,canvas);
+    return;
+  }
   const rank=title==='In the DMs'||title==='Gossip & Meme Partners';
   const audioScene=['Mic check','Your story soundtrack','The laugh track'].includes(title);
   const swirl=['The streak','Your posting streak','The director’s cut','For later'].includes(title);
@@ -346,4 +355,49 @@ function kineticCut(text){
   for(const animation of main.getAnimations({subtree:true})){
     if(animation.effect.getTiming().iterations!==Infinity)animation.currentTime-=680;
   }
+}
+
+// A quiet finish: an expanding field of stars, then a slow meteor shower.
+function nightSky(ctx,canvas){
+  const start=performance.now();
+  let w,h,last=-100;
+  const stars=Array.from({length:105},()=>({
+    x:Math.random(),y:Math.random(),r:.6+Math.random()*1.75,phase:Math.random()*6.28
+  }));
+  function draw(now){
+    if(reduced||index!==pages.length-1)return;
+    stageFrame=requestAnimationFrame(draw);
+    if(now-last<30)return;
+    last=now;
+    if(w!==innerWidth||h!==innerHeight){
+      w=innerWidth;h=innerHeight;
+      const density=Math.min(devicePixelRatio||1,1.5);
+      canvas.width=w*density;canvas.height=h*density;
+      ctx.setTransform(density,0,0,density,0,0);
+    }
+    const t=(now-start)/1000;
+    ctx.clearRect(0,0,w,h);
+    const glow=ctx.createRadialGradient(w*.5,h*.55,0,w*.5,h*.55,Math.min(w,h)*.63);
+    glow.addColorStop(0,'#9560ee');glow.addColorStop(1,'#30218b00');
+    ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);
+    const spread=1-Math.pow(1-Math.min(1,t/1.85),3);
+    ctx.fillStyle=cream;
+    for(const s of stars){
+      const x=w*(.5+(s.x-.5)*spread)+4*Math.cos(s.phase+t);
+      const y=h*(.5+(s.y-.5)*spread)+7*Math.sin(s.phase+t*.85);
+      ctx.globalAlpha=.42+.31*Math.cos(t*2+s.phase);
+      ctx.beginPath();ctx.arc(x,y,s.r,0,Math.PI*2);ctx.fill();
+    }
+    for(let i=0;i<3;i++){
+      const f=((t+2.7*i)%8)/1.5;
+      if(f>1)continue;
+      const x=w*(.45+.33*i-.8*f),y=h*(.04+.55*f);
+      const tail=ctx.createLinearGradient(x,y,x+120,y-65);
+      tail.addColorStop(0,cream);tail.addColorStop(1,'#fff9e900');
+      ctx.strokeStyle=tail;ctx.lineWidth=2;ctx.globalAlpha=Math.sin(f*Math.PI);
+      ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+120,y-65);ctx.stroke();
+    }
+    ctx.globalAlpha=1;
+  }
+  stageFrame=requestAnimationFrame(draw);
 }
