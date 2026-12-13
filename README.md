@@ -6,7 +6,16 @@
 
 Inspired by Spotify Wrapped, InstaWrapped turns your Instagram activity into an animated recap you can watch offline.
 
+</div>
+
+> [!IMPORTANT]
+> **Your Instagram data stays on your computer.** InstaWrapped processes your export and builds your recap locally. It never uploads your messages, photos, videos, audio or results. There’s no account to create and no tracking.
+>
+> First-time setup may download missing audio tools. To skip these downloads, run with `--offline`. Once generated, your recap plays entirely offline.
+
 First, you’ll need to request and download your Instagram data in **JSON format**. An [AI agent](#use-an-ai-agent) can guide you through the process, or you can follow the [step-by-step download guide](#2-request-your-instagram-download) in the manual setup section.
+
+<div align="center">
 
 [Use an AI agent](#use-an-ai-agent) · [Manual setup](#manual-setup) · [Troubleshooting](#troubleshooting)
 
@@ -16,7 +25,9 @@ First, you’ll need to request and download your Instagram data in **JSON forma
 
 ## Use an AI agent
 
-Use a desktop agent that can download files and run commands locally, such as Codex. Paste the entire prompt into a new chat. The agent downloads the repository and handles setup for you. Give the agent the **location** of your Instagram ZIP or extracted folder if you have it. Keep the files on your computer.
+Use a desktop agent that can download files and run commands locally, such as Codex. Paste the entire prompt into a new chat. The agent downloads the repository and handles setup for you. **Give the agent only the local folder path. Never attach your Instagram ZIP, messages or recap to the chat.** If you haven’t downloaded your data yet, the agent can guide you.
+
+An AI assistant may send chat content or tool output to its provider. If you want to keep the assistant out of the process entirely, follow [Manual setup](#manual-setup).
 
 ```text
 Please create and open my InstaWrapped from start to finish on this computer.
@@ -46,9 +57,11 @@ The public project is https://github.com/ibaa-13/InstaWrapped.
    clips were embedded and tell me if the fallback was used. Open the
    finished page in my browser and give me a clickable local file link.
 
-Keep all analysis local. Do not upload the export, the generated HTML,
-audio, fingerprints or screenshots. Do not print personal data or message
-contents in chat. Do not commit, push or publish anything.
+Keep the export and results in a local folder outside cloud sync.
+Run the generator locally. Verify it using local checks that return only
+pass/fail results. Do not send files, screenshots, message contents,
+personal statistics, audio or fingerprints to the chat or any external
+service. Do not commit, push or publish anything.
 ```
 
 The agent can handle setup and generation with your permission. Instagram may require you to sign in, request the export and wait for it. A chat without access to your computer cannot perform these steps locally.
@@ -58,7 +71,7 @@ The agent can handle setup and generation with your permission. Instagram may re
 You need a computer and [Python 3.10 or newer](https://www.python.org/downloads/). If you already have a generated recap, double-click `output/index.html` to watch it offline. You only need Python to create a new one.
 
 > [!IMPORTANT]
-> Keep your Instagram download, `data` and `output` private. The HTML can include display names and audio, including background voices. Review images before sharing them. Use `--no-story-audio` to exclude recordings.
+> Choose a local folder outside cloud sync so other apps won’t automatically upload your files. Keep your Instagram download, `data` and `output` private. The HTML can include display names and audio, including background voices. Review images before sharing them. Use `--no-story-audio` to exclude recordings.
 
 ### 1. Get the project
 
