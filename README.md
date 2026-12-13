@@ -1,12 +1,44 @@
-# Rewind · Your Instagram Wrapped
+<div align="center">
 
-Turn your Instagram download into an animated year in review. See your longest posting streak, meet your most trusted meme recipients and try to guess your favorite emoji. At the end, save a vertical recap for Stories.
+# InstaWrapped
 
-**Already made your Wrapped?** Open the `output` folder and double-click `index.html`. Your browser can play the whole recap offline.
+**Your year on Instagram, told in stories.**
 
-**Making one for the first time?** You need a computer, an Instagram download in JSON format and Python 3.10 or newer. You can use the Windows launcher or ask a local coding assistant to run the project. The basic version needs no other software.
+Inspired by Spotify Wrapped. Built from your own Instagram download. Played offline in your browser.
 
-> **Keep your export private.** Instagram downloads can include conversations, photos and account information. Keep them on your computer. Rewind never asks for your Instagram password. Never upload the export to GitHub, a chat or a public website.
+[Get started](#1-get-the-project) · [Run on Windows](#windows--double-click) · [Ask a local assistant](#ask-a-coding-assistant-on-your-computer) · [Troubleshooting](#if-something-goes-wrong)
+
+![InstaWrapped opening screen with a pink background and a lime instant camera printing the year](docs/ready.png)
+
+</div>
+
+## What did your year sound like?
+
+Maybe you recorded enough voice notes to start a podcast. Maybe you had a six-month conversation conducted entirely in memes. InstaWrapped turns the numbers into an animated recap, with a soundtrack you can change as you go.
+
+<p align="center">
+  <img src="docs/streak.png" width="31%" alt="An eight-day posting streak with a smiling flame">
+  <img src="docs/voice.png" width="31%" alt="A playful microphone celebrating 80 voice notes">
+  <img src="docs/finale.png" width="31%" alt="A sleeping phone surrounded by four highlights from a fictional year">
+</p>
+
+<p align="center"><em>All screenshots use fictional demo data. Your chapters and jokes depend on your activity.</em></p>
+
+| Find out | Try it in your recap |
+| --- | --- |
+| Who got the most memes? | See your top recipients and compare two views of your inbox. |
+| Which emoji carried your conversations? | Guess before the answer appears. |
+| What was on repeat? | Play clips from music-tagged stories or choose a song on your device. |
+| What’s worth sharing? | Save any chapter as a vertical image, including a final recap without names. |
+
+## Ready?
+
+**First time here?** You need Python 3.10 or newer and a computer. Download the project, extract your Instagram JSON export into `data`, then open **Start Rewind.cmd** on Windows or [run one command](#mac-linux-or-windows--run-one-command). The basic recap needs no extra packages.
+
+**Already made one?** Double-click `output/index.html`. Everything needed to play it is inside that file.
+
+> [!IMPORTANT]
+> Keep your Instagram ZIP, `data` and `output` on your computer. Your download can contain private conversations, media and account information. The recap can include names and audio if you opt in. Review each image before sharing it.
 
 ## 1. Get the project
 
@@ -43,7 +75,7 @@ Extract the **Instagram ZIP** into **data**. Keep the original folders and their
 A typical project looks like this. Your download may have additional folders.
 
 ```text
-Rewind/
+InstaWrapped/
 ├── Start Rewind.cmd
 ├── run.py
 ├── rewind/
@@ -68,14 +100,14 @@ Pick **one** of the following methods.
 2. Double-click **Start Rewind.cmd**. Windows may hide the `.cmd` extension.
 3. Press **Y** to show the names of people in your private rankings, or **N** for anonymous labels.
 4. Press **Y** to try music from your stories, or **N** for the built-in soundtrack. Story music needs the optional tools below. You can still pick a song from your computer without them.
-5. Leave the window open while Rewind works. Your browser opens automatically. If it does not, open **output → index.html**.
+5. Leave the window open while InstaWrapped works. Your browser opens automatically. If it does not, open **output → index.html**.
 
 ### Ask a coding assistant on your computer
 
 Open the **project folder** in a desktop coding assistant with permission to run local commands, such as Codex. Paste this request into the assistant. You do not need to attach the ZIP or paste any private records.
 
 ```text
-Run Rewind from this project folder. My extracted Instagram export is
+Run InstaWrapped from this project folder. My extracted Instagram export is
 in data/. Check for Python 3.10 or newer. Ask me whether I want names
 and story audio. Use run.py with the options I choose. If music tools
 are missing, explain the optional installation or use the built-in beat.
@@ -114,9 +146,13 @@ These commands use anonymous labels and the built-in music option. Add `--names`
 - The download arrow saves a **1080 × 1920 PNG** of the current chapter. This is a still image without music or controls. Review any names before posting it. The final screen has a compact recap without chat names and a link to [the project](https://github.com/ibaa-13/InstaWrapped). Every PNG includes the repository address at the bottom.
 - **Replay** starts over. To revisit later, open `output/index.html` directly.
 
-**Next year**, move the old export out of `data` before extracting the new one. Save a private copy of the old HTML first if you want to keep it. Running Rewind again replaces `output/index.html`.
+**Next year**, move the old export out of `data` before extracting the new one. Save a private copy of the old HTML first if you want to keep it. Running InstaWrapped again replaces `output/index.html`.
 
 ## Optional · Use audio from your stories
+
+<details>
+<summary><strong>Set up local audio matching on Windows, Mac or Linux</strong></summary>
+
 
 Skip this section for the built-in beat or a song from your device. For embedded story clips, install [FFmpeg](https://ffmpeg.org/download.html) with MP3 support. Open a new terminal and run `ffmpeg -version`. If you see a version number, the program is available. Then run the following commands in the project folder. These install NumPy in an isolated folder called `.venv`.
 
@@ -142,6 +178,8 @@ The exported videos must still be in their original locations. The generator che
 
 Audio matching is approximate. Different sections of a song can be missed. Only explicit song titles appear in the song ranking. No recordings or acoustic fingerprints are sent to an identification service.
 
+</details>
+
 ## If something goes wrong
 
 | What you see | What to try |
@@ -152,14 +190,20 @@ Audio matching is approximate. Different sections of a song can be missed. Only 
 | No story music | Check FFmpeg, NumPy and the original video files. Some exports have no music tags. Choose a local song with **♫**. |
 | Fewer chapters than expected | Chapters depend on your categories and activity. Some need a clear winner or enough records. |
 | Unexpectedly large numbers | Check for duplicate exports, overlapping downloads or multiple profiles in `data`. |
-| Old results | Run Rewind again and reload the browser tab. Check that you opened the new `output/index.html`. |
+| Old results | Run InstaWrapped again and reload the browser tab. Check that you opened the new `output/index.html`. |
 
 ## What the numbers mean
+
+<details>
+<summary><strong>Dates, streaks, chat rankings and how the jokes are chosen</strong></summary>
+
 
 - **Dates.** The ending year comes from the latest supported record. Dates use your computer's time zone. A warning appears if the first date is earlier than October 1 of the preceding year. All dates are kept. A rolling year can touch 366 calendar dates.
 - **Activity and posting.** Actions include likes, saves, comments, stories, posts with media and inferred outgoing messages. Views and incoming messages do not extend your active streak. A posting day needs a story or media post. Several posts on the same day count once. These numbers cannot measure screen time.
 - **Chats.** Each conversation folder counts as a thread. All messages includes both directions and groups. Sent by you and Gossip & Meme Partners rank one-to-one chats. A share needs an exported share object. The app infers your identity from the most frequent participant across at least two conversations. A tie disables outgoing attribution. Duplicate or changed names can affect results.
 - **Humor and highlights.** Typed laughs need two consecutive “ja” or “ha” syllables. Emoji counts use individual symbols in outgoing text without shares. The quiz needs three symbols and a clear winner. Voice-note jokes vary with the count. Inbox overload needs 100 messages on one day. After hours needs at least 100 actions between midnight and 5 AM and at least 15% of all actions. The closing card selects up to four available highlights. Jokes are playful interpretations.
+
+</details>
 
 ## For contributors
 

@@ -25,3 +25,10 @@
 !/rewind/player.js
 !/rewind/motion.js
 !/Start Rewind.cmd
+
+# Reviewed screenshots from a synthetic fixture only.
+!/docs/
+!/docs/ready.png
+!/docs/streak.png
+!/docs/voice.png
+!/docs/finale.png
