@@ -38,7 +38,7 @@ python -m rewind --help
 
 Each run replaces `output/index.html`. Open that file directly in a modern browser. To install the optional command in a virtual environment, use `python -m pip install .` and run `insta-rewind` from the folder containing your export directory. Packaging uses setuptools.
 
-**Play my year** starts the slideshow. Swipe, use the left and right arrow keys, or select a progress segment. The grid opens the chapter list. Use the play control to pause or resume and **Sound off** to enable music. Reduced motion follows your device settings and starts in manual mode.
+**Play my year** starts the slideshow. Swipe, use the left and right arrow keys, or select a progress segment. The grid opens the chapter list. Use the play control to pause or resume and **Sound off** to enable music. With reduced motion enabled on your device, the cover starts still. Choose **Play with animations** to opt in, or browse manually with the arrows. The sparkle button switches motion on and off.
 
 ## Personalize your recap
 

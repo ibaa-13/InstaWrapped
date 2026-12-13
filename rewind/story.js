@@ -112,7 +112,20 @@ add('The credits',pink,lime,d.actions||d.messages||d.videos||d.ads,d.actions?'re
   `${range([d.start,d.end])}. That’s a wrap. Go give your thumb a little stretch.`,vinyl());
 
 const main=$('main'), menu=$('dialog'), auto=$('#auto');
-const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function setMotion(on){
+  reduced=!on;
+  document.body.classList.toggle('still',reduced);
+  $('#motion').setAttribute('aria-pressed',String(on));
+  $('#motion span').textContent=$('#motion').title=on?'Motion on':'Motion off';
+  if(reduced)document.querySelectorAll('.outgoing,.curtain').forEach(el=>el.remove());
+}
+setMotion(!reduced);
+$('#motion').onclick=()=>{
+  setMotion(reduced);
+  if(reduced)play(false);
+  show(index);
+};
 let revealTimer;
 let index=0, playing=false, timer, frame;
 function play(enabled){
@@ -150,7 +163,7 @@ function show(n){
     <div class="kicker">${index?p.title:range([d.start,d.end])}</div>
     ${!index&&d.wideRange?'<div class="rangeWarning" role="status">Heads up! This recap includes older years.</div>':''}
     ${index?`<h2>${num(p.value)}</h2><p>${p.line}</p><small>${p.sub}</small>`:'<h1>Insta<br>Wrapped</h1>'}
-    ${!index||last?`<button class="cta">${last?'Replay':'Play my year'} <b>${last?'↻':'→'}</b></button>`:''}</div>
+    ${!index||last?`<button class="cta">${last?'Replay':reduced?'Play with animations':'Play my year'} <b>${last?'↻':'→'}</b></button>`:''}</div>
     <div class="art" aria-hidden="true"><svg viewBox="0 0 600 600" fill="${ink}">
     <defs><linearGradient id="shine"><stop stop-color="white" stop-opacity=".24"/><stop offset="1" stop-color="white" stop-opacity=".03"/></linearGradient></defs>
     ${p.art}</svg></div></article>`;
@@ -174,8 +187,9 @@ function show(n){
     $('.copy').append(group);
   }
   if($('main .cta')) $('main .cta').onclick=()=>{
+    if(!index && reduced)setMotion(true);
     if(!index && !touchedSound && tracks.length)sound(true,true);
-    show(1);play(!reduced);
+    play(!reduced);show(1);
   };
   $('#prev').disabled=!index;
   $('#next').setAttribute('aria-label',last?'Back to cover':'Next chapter');
@@ -189,6 +203,7 @@ function show(n){
     });
   }
   directScene(p,!old);
+  stageScene(p,previous);
   if(main.dataset.sent!=='true')moveRanks(previous,index);
   main.dataset.sent='false';
   cancelAnimationFrame(frame);
@@ -239,9 +254,10 @@ $('#menu').onclick=()=>{play(false);menu.showModal()};
 $('#prev').onclick=()=>show(Math.max(0,index-1));
 $('#next').onclick=()=>show(index+1);
 auto.onclick=()=>{
+  if(!index&&reduced)setMotion(true);
   if(!index&&!touchedSound&&tracks.length)sound(true,true);
-  if(!index||index===pages.length-1)show(1);
-  play(!playing);
+  if(!index||index===pages.length-1){play(true);show(1)}
+  else play(!playing);
 };
 document.addEventListener('keydown',e=>{
   if(document.querySelector('dialog[open]'))return;

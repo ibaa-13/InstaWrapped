@@ -8,9 +8,11 @@
 <style>{{css}}</style>
 </head>
 <body>
+<canvas id="stage" aria-hidden="true"></canvas>
 <header>
 <div class="brand"><svg viewBox="0 0 48 30" aria-hidden="true"><path d="M0 15 21 0v13L40 0v30L21 17v13Z" fill="currentColor"/></svg>REWIND</div>
 <div class="controls">
+<button id="motion" aria-label="Toggle animations" aria-pressed="true"><svg viewBox="0 0 24 24" width="20" fill="currentColor"><path d="M9 1q1 10 9 11-8 1-9 11Q8 13 0 12 8 11 9 1M19 0q0 5 5 6-5 1-5 6-1-5-5-6 4-1 5-6"/></svg><span>Motion on</span></button>
 <button id="sound" aria-label="Toggle soundtrack" aria-pressed="false"><i></i><i></i><i></i><i></i><i></i><span>Sound off</span></button>
 <button id="music" class="circle" aria-label="Choose music" title="Choose music">♫</button>
 <button id="save" class="circle" aria-label="Save Instagram Story" title="Save Story · 1080 × 1920"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v13m-6-6 6 6 6-6M3 15v6h18v-6"/></svg></button>

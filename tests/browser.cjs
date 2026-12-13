@@ -50,6 +50,15 @@ const path = require('node:path');
       return sizes;
     });
     assert.ok(results.every(([w,h])=>w===1080&&h===1920));
+    assert.equal(await page.evaluate(()=>reduced),true);
+    await page.click('main .cta');
+    await page.waitForFunction(()=>!reduced&&playing&&main.getAnimations({subtree:true}).length>0);
+    await page.waitForTimeout(1500);
+    assert.ok(await page.evaluate(()=>document.querySelector('#stage').width>=innerWidth));
+    await page.click('#motion');
+    assert.ok(await page.evaluate(()=>reduced&&!playing));
+    assert.ok(await page.evaluate(()=>voiceLine(3)!==voiceLine(150)));
+    assert.equal(await page.evaluate(()=>pages.some(p=>p.title==='Your DM regulars')),false);
     await page.emulateMedia({reducedMotion:'no-preference'});
     await page.reload();
     await preview('cover');
@@ -64,6 +73,11 @@ const path = require('node:path');
     if(rank>=0){
       await page.evaluate(i=>show(i),rank);
       await page.waitForTimeout(840);
+      if(await page.locator('.dmSwitch').count()){
+        await page.click('.dmSwitch button:last-child');
+        assert.equal(await page.locator('main .row').count(),await page.evaluate(()=>d.sentTo.length));
+        await page.click('.dmSwitch button:first-child');
+      }
       await page.click('#next');
       await page.waitForTimeout(1300);
       assert.equal(await page.locator('.outgoing').count(),0);
@@ -85,7 +99,7 @@ const path = require('node:path');
     await page.keyboard.press('Escape');
     await page.click('#sound');
     if(process.env.PREVIEW){
-      for(const title of ['The streak','Your posting streak','The AI boom','Your story soundtrack']){
+      for(const title of ['The streak','Mic check','The AI boom','Your story soundtrack']){
         if(await page.evaluate(t=>pages.some(x=>x.title===t),title)){
           await page.evaluate(t=>show(pages.findIndex(x=>x.title===t)),title);
           await page.waitForTimeout(1000);

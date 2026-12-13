@@ -142,7 +142,7 @@ function reactiveSound(context,media){
   const bars=document.querySelectorAll('#sound i');
   let active, waves, grooves;
   function draw(){
-    if(!enabled||media.paused){
+    if(reduced||!enabled||media.paused){
       bars.forEach(el=>el.style.removeProperty('scale'));
       return;
     }
@@ -153,6 +153,7 @@ function reactiveSound(context,media){
       grooves=scene.querySelectorAll('.spin circle[stroke]');
     }
     analyser.getByteFrequencyData(spectrum);
+    intensity=spectrum[3]/255;
     bars.forEach((el,i)=>el.style.scale='1 '+(.34+spectrum[i*5+2]/180));
     waves.forEach((el,i)=>el.style.scale='1 '+(.28+spectrum[i*3]/155));
     grooves.forEach((el,i)=>el.style.opacity=.17+spectrum[i*2]/310);
@@ -165,7 +166,7 @@ function reactiveSound(context,media){
 // Keep the same people visually connected across adjacent leaderboards.
 function moveRanks(previous,next){
   if(reduced||!d.named)return;
-  const rankings={'In the DMs':d.combined,'Your DM regulars':d.sentTo,
+  const rankings={'In the DMs':d.combined,
     'Gossip & Meme Partners':d.sharedTo};
   const a=rankings[pages[previous]?.title], b=rankings[pages[next]?.title];
   if(!a||!b)return;
@@ -190,9 +191,10 @@ function moveRanks(previous,next){
 
 // Spring-damped parallax. Stop drawing as soon as the illustration settles.
 function attachTilt(){
-  if(reduced||!matchMedia('(pointer:fine)').matches)return;
+  if(!matchMedia('(pointer:fine)').matches)return;
   let tx=0,ty=0,x=0,y=0,vx=0,vy=0,id=0;
   function tick(){
+    if(reduced){id=0;return}
     const svg=main.querySelector('.art svg');
     vx=(vx+.09*(tx-x))*.74;
     vy=(vy+.09*(ty-y))*.74;
@@ -208,4 +210,135 @@ function attachTilt(){
     if(!id)id=requestAnimationFrame(tick);
   });
   main.addEventListener('pointerleave',()=>{tx=ty=0;if(!id)id=requestAnimationFrame(tick)});
+}
+
+// A continuous canvas layer moves behind the SVG figures and the type.
+// Work in CSS pixels so the same composition follows the phone layout.
+let stageFrame, intensity=0;
+function stageScene(page,previous){
+  cancelAnimationFrame(stageFrame);
+  const canvas=$('#stage'), ctx=canvas.getContext('2d');
+  document.querySelectorAll('.curtain').forEach(node=>node.remove());
+  ctx.clearRect(0,0,innerWidth,innerHeight);
+  if(reduced)return;
+  const title=page.title;
+  const rank=title==='In the DMs'||title==='Gossip & Meme Partners';
+  const audioScene=['Mic check','Your story soundtrack','The laugh track'].includes(title);
+  const swirl=['The streak','Your posting streak','The director’s cut','For later'].includes(title);
+  const intro={'The streak':'ON REPEAT','In the DMs':'INCOMING','Mic check':'SOUND ON',
+    'The AI boom':'LOADING','Rush hour':'TICK TOCK','The credits':'THAT’S A WRAP'}[title];
+  if(intro&&playing&&index!==previous)kineticCut(intro);
+  const start=performance.now();
+  let width,height,x,y,r,scale,stamp=-100;
+  const art=$('main .art');
+  function resize(){
+    width=innerWidth;height=innerHeight;
+    scale=Math.min(1.5,devicePixelRatio||1);
+    canvas.width=Math.round(width*scale);
+    canvas.height=Math.round(height*scale);
+    ctx.setTransform(scale,0,0,scale,0,0);
+    // offset dimensions ignore the temporary entrance transform.
+    const box=main.getBoundingClientRect();
+    x=box.left+art.offsetLeft+art.offsetWidth/2;
+    y=box.top+art.offsetTop+art.offsetHeight/2;
+    r=art.offsetWidth*.5;
+  }
+  const tau=2*Math.PI;
+  function path(color,thickness){
+    ctx.strokeStyle=color;
+    ctx.lineWidth=thickness;
+    ctx.stroke();
+  }
+  function draw(now){
+    if(reduced||!art.isConnected)return;
+    stageFrame=requestAnimationFrame(draw);
+    if(now-stamp<24)return;
+    stamp=now;
+    if(innerWidth!==width||innerHeight!==height)resize();
+    const t=(now-start)/1000;
+    intensity*=.93;
+    const energy=intensity*.08+.04*Math.sin(t*4);
+    ctx.clearRect(0,0,width,height);
+    ctx.save();
+    const portrait=width/height<.9;
+    const edge=portrait?y-r*.86:x-r*.86;
+    const mask=portrait?ctx.createLinearGradient(0,edge-r*.23,0,edge+r*.08):
+      ctx.createLinearGradient(edge-r*.24,0,edge+r*.12,0);
+    mask.addColorStop(0,'transparent');mask.addColorStop(1,'black');
+    ctx.translate(x,y);
+    ctx.scale(r,r);
+    ctx.lineCap='round';
+    ctx.lineJoin='round';
+    ctx.globalAlpha=Math.min(1,t*2);
+    if(audioScene){
+      // Ripples radiate out of the microphone. Bass bends the ring edges.
+      for(let j=0;j<10;j++){
+        const k=(t*.31+j/10)%1;
+        ctx.beginPath();
+        for(let i=0;i<=150;i++){
+          const a=tau*i/150;
+          const radius=.47+1.22*k+(.055+energy)*Math.sin(a*7+t*4-k*6);
+          ctx.lineTo(radius*Math.cos(a),radius*Math.sin(a));
+        }
+        ctx.globalAlpha=(1-k)*.88;
+        path(j%2?cream:page.accent,.035+.06*k);
+      }
+    }else if(rank||swirl){
+      // A stack of travelling S-curves, each with its own phase.
+      ctx.rotate((rank?-.35:.32)+Math.sin(t*.85)*.22);
+      for(let i=0;i<12;i++){
+        const w=i/11, offset=w*.5-.25;
+        ctx.beginPath();
+        ctx.moveTo(-2.2,.72+offset);
+        ctx.bezierCurveTo(-.64,-2.8+Math.sin(t*1.55+w)*.62+offset,
+          .15,2.65+offset+Math.cos(t*1.25+w)*.72,2.3,-.9+offset);
+        path(i===0||i===11?ink:i%2?cream:page.accent,i===0||i===11?.012:.04);
+      }
+    }else{
+      // Eight long, tapered blades turn into a flower around the record.
+      ctx.rotate(t*.36);
+      for(let i=0;i<8;i++){
+        ctx.rotate(tau/8);
+        const reach=1.23+.18*Math.sin(t*2.4+i*1.57)+energy;
+        ctx.beginPath();
+        ctx.moveTo(0,0);
+        ctx.bezierCurveTo(.97,-.65,reach,-.17,reach,.13);
+        ctx.bezierCurveTo(reach,.42,.7,.04,0,0);
+        ctx.fillStyle=i%2?cream:page.accent;
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+    ctx.save();
+    ctx.globalCompositeOperation='destination-in';
+    ctx.fillStyle=mask;ctx.fillRect(0,0,width,height);
+    ctx.restore();
+  }
+  stageFrame=requestAnimationFrame(draw);
+}
+
+// Brief full-frame typographic interludes punctuate automatic playback only.
+function kineticCut(text){
+  const curtain=document.createElement('div');
+  curtain.className='curtain';
+  curtain.setAttribute('aria-hidden','true');
+  const lines=innerHeight>innerWidth?11:7;
+  for(let i=0;i<lines;i++){
+    const row=document.createElement('div');
+    row.textContent=Array(5).fill(text).join(' ✦ ');
+    curtain.append(row);
+    const sign=i%2?1:-1;
+    row.animate([{translate:sign*32+'vw'},{translate:-sign*32+'vw'}],
+      {duration:1390,easing:'cubic-bezier(.25,.7,.72,.3)',fill:'both'});
+  }
+  document.body.append(curtain);
+  const effect=curtain.animate([
+    {clipPath:'inset(100% 0 0 0)'},{clipPath:'inset(0 0 0 0)',offset:.26},
+    {clipPath:'inset(0 0 0 0)',offset:.65},{clipPath:'inset(0 0 100% 0)'}
+  ],{duration:1310,easing:'ease-in-out',fill:'both'});
+  effect.onfinish=()=>curtain.remove();
+  // Keep the graphic's entrance visible after the interlude.
+  for(const animation of main.getAnimations({subtree:true})){
+    if(animation.effect.getTiming().iterations!==Infinity)animation.currentTime-=680;
+  }
 }
