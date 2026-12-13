@@ -3,6 +3,7 @@ from collections import Counter
 from datetime import datetime
 import base64
 from pathlib import Path
+import random
 import shutil
 import subprocess
 
@@ -98,12 +99,14 @@ def mix(folder, candidates):
         else:
             groups.append(dict(sig=sig, path=path, dates=[stamp], tags=tags))
 
-    groups.sort(key=lambda g: (len(g["dates"]), len(g["sig"])), reverse=True)
+    # Randomize ties before truncation so one-off stories can rotate across builds.
+    random.shuffle(groups)
+    groups.sort(key=lambda g: len(g["dates"]), reverse=True)
     rate = 32000
     fade = np.linspace(0, 1, rate)
     tracks = []
-    for group in groups[:8]:
-        if len(group["dates"]) < 2 and tracks and tracks[0]["count"] > 1:
+    for group in groups:
+        if len(tracks) >= 10:
             break
         part = np.frombuffer(decode(group["path"], rate, 22), "<i2").astype(float)
         if len(part) < rate * 5:

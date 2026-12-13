@@ -126,17 +126,22 @@ function directScene(page,initial){
 }
 
 // Audio energy drives the record grooves, the tape deck and the sound switch.
-let analyser, sourceNode, spectrum, audioFrame;
+let analyser, spectrum, audioFrame;
+const inputs=new WeakMap();
 function reactiveSound(context,media){
   if(reduced||!context.createMediaElementSource)return;
-  if(!sourceNode){
-    sourceNode=context.createMediaElementSource(media);
+  if(!analyser){
     analyser=context.createAnalyser();
     analyser.fftSize=256;
     analyser.smoothingTimeConstant=.79;
-    sourceNode.connect(analyser);
+
     analyser.connect(context.destination);
     spectrum=new Uint8Array(analyser.frequencyBinCount);
+  }
+  if(!inputs.has(media)){
+    const node=context.createMediaElementSource(media);
+    node.connect(analyser);
+    inputs.set(media,node);
   }
   cancelAnimationFrame(audioFrame);
   const bars=document.querySelectorAll('#sound i');

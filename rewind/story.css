@@ -174,3 +174,4 @@ h1 b{display:inline-block;font-weight:inherit;transform-origin:50% 95%;animation
   #motion span{display:none}#motion{height:35px;width:35px;padding:0}
 }
 @media(max-width:360px){#motion{width:30px;height:30px}.controls{gap:2px}.brand{font-size:15px}}
+#tracks [aria-current]{box-shadow:inset 0 0 0 2px var(--ink)}

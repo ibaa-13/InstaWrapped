@@ -65,6 +65,29 @@ const path = require('node:path');
     await page.click('main .cta');
     if(await page.evaluate(()=>tracks.length>0)){
       await page.waitForFunction(()=>audio.loop&&audio.currentTime>0&&tracks[current].count===most);
+      if(await page.evaluate(()=>tracks.length>1 && pages.length>=5)){
+        const first=await page.evaluate(()=>{play(false);show(2);return current});
+        await page.evaluate(()=>show(3));
+        await page.waitForFunction(()=>audio.dataset.key===String(score[3])&&audio.currentTime>0);
+        assert.notEqual(await page.evaluate(()=>current),first);
+        await page.waitForFunction(()=>spare.paused&&audio.volume>.57);
+        await page.click('#music');
+        await page.click('#tracks button:nth-child(2)');
+        await page.keyboard.press('Escape');
+        await page.evaluate(()=>show(1));
+        await page.waitForFunction(()=>selected===0&&audio.dataset.key==='0'&&audio.loop);
+        await page.evaluate(()=>show(3));
+        assert.equal(await page.evaluate(()=>current),0);
+        await page.click('#music');
+        await page.click('#tracks button:first-child');
+        await page.keyboard.press('Escape');
+        await page.waitForFunction(()=>selected==='mix'&&current===score[index]&&audio.dataset.key===String(current));
+        await page.click('#sound');
+        await page.evaluate(()=>show(1));
+        assert.ok(await page.evaluate(()=>!enabled&&audio.paused&&spare.paused&&current===score[1]));
+        await page.click('#sound');
+        await page.waitForFunction(()=>!audio.paused&&audio.dataset.key===String(score[1]));
+      }
       await page.click('#sound');
     }
     await page.waitForTimeout(1800);

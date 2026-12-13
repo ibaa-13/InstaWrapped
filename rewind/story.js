@@ -155,6 +155,7 @@ function show(n){
   index=(n+pages.length)%pages.length;
   const p=pages[index], last=index===pages.length-1;
   play(playing&&!last&&index!==0);
+  if(main.firstElementChild)syncSoundtrack(index);
   document.body.style.setProperty('--bg',p.bg);
   document.body.style.setProperty('--accent',p.accent);
   const old=main.querySelector("article");
