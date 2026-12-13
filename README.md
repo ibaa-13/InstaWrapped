@@ -169,6 +169,7 @@ For example, `py -3 run.py --offline --names` on Windows uses names and avoids d
 - **Auto mix** changes clips every two or three chapters. Select a clip by date to loop it or choose an audio file on your device. A local file selection lasts for the current browser tab.
 - Use the arrows, swipe or select a progress segment to move. Hover over a progress segment to see the chapter name. The InstaWrapped logo opens the project on GitHub. The play button pauses or resumes the slideshow.
 - In **In the DMs**, switch between **All messages** and **Sent by you**.
+- After the plane lands, hover over a dot or tap it to see the nearby city and country code. Tap again to cycle through overlapping dots. You can also focus the map with Tab and use the up and down arrows. Exploring pauses the slideshow. Press Play to resume.
 - The download arrow saves a **1080 × 1920 PNG** of the current chapter. This is a still image without music or controls. Review any names before posting it. The final screen has a compact recap without chat names and a link to [the project](https://github.com/ibaa-13/InstaWrapped). Every PNG includes the repository address at the bottom.
 - **Replay** starts over. To revisit later, open `output/index.html` directly.
 

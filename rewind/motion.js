@@ -100,7 +100,8 @@ function directScene(page,initial){
       {translate:'-5% 2%',rotate:'-7deg'},{translate:'0 0',rotate:'0deg'}],
       {duration:4600,delay:base+500,iterations:Infinity,easing:'ease-in-out'});
   }
-  if(title==='For later'||title==='The laugh track'||title==='Emoji pop quiz'){
+  if(title==='For later')fileSaves(art,base);
+  if(title==='The laugh track'||title==='Emoji pop quiz'){
     const petals=art.querySelectorAll('.spin ellipse,.spin polygon');
     petals.forEach((el,i)=>{
       el.style.transformBox='fill-box';el.style.transformOrigin='center';
@@ -212,6 +213,7 @@ function attachTilt(){
   function tick(){
     if(reduced){id=0;return}
     const svg=main.querySelector('.art svg');
+    if(svg.querySelector('.terrain')){id=0;return}
     vx=(vx+.09*(tx-x))*.74;
     vy=(vy+.09*(ty-y))*.74;
     x+=vx;y+=vy;
@@ -420,4 +422,33 @@ function nightSky(ctx,canvas){
     ctx.globalAlpha=1;
   }
   stageFrame=requestAnimationFrame(draw);
+}
+
+function fileSaves(art,base){
+  const pocket=art.querySelector('.pocket');
+  pocket.style.transformOrigin='300px 535px';
+  art.querySelectorAll('.fileDrop').forEach((card,i)=>{
+    const delay=base+340+i*410;
+    const side=[-1,1,0][i];
+    animatePart(card,[
+      {opacity:0,translate:side*115+'px -250px',rotate:side*30+'deg',scale:'.64'},
+      {opacity:1,translate:'0 20px',rotate:'0deg',scale:'1',offset:.65},
+      {translate:'0 -12px',offset:.83},{translate:'0 0'}
+    ],680,delay,'cubic-bezier(.33,.02,.36,1)');
+    animatePart(pocket,[{scale:'1'},{scale:'1.06 .89'},{scale:'.98 1.04'},{scale:'1'}],
+      375,delay+390,'ease-in-out');
+    card.querySelector('.filePeek').animate([
+      {translate:'0 0'},{translate:'0 -39px',offset:.1},
+      {translate:'0 4px',offset:.2},{translate:'0 0',offset:.25},{translate:'0 0'}
+    ],{duration:4200,iterations:Infinity,delay:base+2260+i*1300,easing:'ease-in-out'});
+  });
+  for(const [selector,duration] of [['.minute',1900],['.disc',5400]]){
+    const node=art.querySelector(selector);
+    if(selector==='.disc')node.style.transformOrigin='82px 86px';
+    node.animate([{rotate:'0deg'},{rotate:'360deg'}],{duration,iterations:Infinity});
+  }
+  const bookmark=art.querySelector('.bookmark');
+  bookmark.style.transformOrigin='300px 412px';
+  animatePart(bookmark,[{scale:'2',opacity:0,rotate:'-20deg'},{scale:'.85',opacity:1,rotate:'0deg'},{scale:'1'}],
+    540,base+1660,spring);
 }

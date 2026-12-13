@@ -19,10 +19,6 @@ function burst(r,n=18,ratio=.8,c=lime){
 const face = `<g transform="rotate(-13 300 300)"><g class="blink">
   <ellipse cx="269" cy="273" rx="12" ry="32"/><ellipse cx="331" cy="273" rx="12" ry="32"/></g>
   <path d="M232 314 C250 398 350 398 368 314 M218 320 l27 -12 M354 308 l27 12" fill="none" stroke="${ink}" stroke-width="11" stroke-linecap="round"/></g>`;
-function flower(text,color){
-  return `<g class="spin">${loop(12,i=>`<ellipse transform="rotate(${i*30} 300 300)" cx="300" cy="166" rx="67" ry="132" fill="${color}" stroke="${ink}" stroke-width="5"/>`)}</g>
-    ${circle(300,300,146)}${text?label(text,300,329,84,cream):circle(300,300,139,lime)+face}`;
-}
 function sticker(text,color){
   return `<g class="spin">${burst(273,20,.84,ink)}</g><g transform="rotate(-12 300 300)">${label(text,300,335,Math.min(138,710/text.length),color)}</g>${star(79,122,.8,cream)}${star(510,466,1,cream)}`;
 }
@@ -95,7 +91,7 @@ if(d.places){
 if(d.likes+d.hearts) add('Heart department',cream,pink,d.likes+d.hearts,noun(d.likes+d.hearts,'heart')+' handed out.',
   `${[d.hearts&&num(d.hearts)+' story '+noun(d.hearts,'like'),d.likes&&num(d.likes)+' post '+noun(d.likes,'like')].filter(Boolean).join(' and ')}. ${d.comments?'You also left '+num(d.comments)+' '+noun(d.comments,'comment')+'. ':''}A very hands-on approach to emotional support.`,heart);
 if(d.saves) add('For later',blue,lime,d.saves,noun(d.saves,'post')+' saved for later.',
-  'Later is a magical place where you have unlimited free time and all the ingredients.',flower('SAVE',lime));
+  'Later is a magical place where you have unlimited free time and all the ingredients.',savedFolder());
 if(d.actions>=10){
   const hour=d.hours.indexOf(Math.max(...d.hours));
   add('Rush hour',orange,lime,(hour%12||12)+(hour<12?' AM':' PM'),d.hours.filter(n=>n===d.hours[hour]).length>1?'was one of your busiest hours.':'was your busiest hour.',
@@ -232,7 +228,10 @@ function show(n){
     else b.removeAttribute('aria-current');
   });
   directScene(p,!old);
-  if(!reduced && p.title==='On the map')animateMap(main);
+  if(p.title==='On the map'){
+    if(reduced)exploreMap(main.querySelector('.art svg'),d.places);
+    else animateMap(main,d.places);
+  }
   stageScene(p,previous);
   if(main.dataset.sent!=='true')moveRanks(previous,index);
   main.dataset.sent='false';

@@ -7,7 +7,7 @@ const path = require('node:path');
 (async () => {
   const browser = await chromium.launch({channel: process.env.BROWSER_CHANNEL});
   try {
-    const page = await browser.newPage({reducedMotion:'reduce'});
+    const page = await browser.newPage({reducedMotion:'reduce',hasTouch:true});
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     page.on('request', req => {
@@ -71,6 +71,12 @@ const path = require('node:path');
     });
     assert.ok(results.every(([w,h])=>w===1080&&h===1920));
     assert.equal(await page.evaluate(()=>reduced),true);
+    if(await page.locator('nav [aria-label="On the map"]').count()){
+      await page.click('nav [aria-label="On the map"]');
+      await page.locator('main .pin').first().tap({force:true});
+      assert.equal(await page.locator('main .locator').getAttribute('visibility'),'visible');
+      await page.evaluate(()=>show(0));
+    }
     await page.click('main .cta');
     await page.waitForFunction(()=>!reduced&&playing&&main.getAnimations({subtree:true}).length>0);
     await page.waitForTimeout(1500);
@@ -88,6 +94,18 @@ const path = require('node:path');
     await page.emulateMedia({reducedMotion:'no-preference'});
     await page.reload();
     await preview('cover');
+    const saves=page.locator('nav [aria-label="For later"]');
+    if(await saves.count()){
+      await saves.click();
+      assert.equal(await page.locator('main .fileDrop').count(),3);
+      assert.ok(await page.evaluate(()=>main.querySelector('.minute').getAnimations().length));
+      await page.waitForTimeout(1400);
+      await preview('saves');
+      await page.setViewportSize({width:375,height:812});
+      await preview('saves-phone');
+      await page.setViewportSize({width:1100,height:680});
+      await page.evaluate(()=>show(0));
+    }
     const mapButton=page.locator('nav [aria-label="On the map"]');
     if(await mapButton.count()){
       await mapButton.click();
@@ -99,15 +117,26 @@ const path = require('node:path');
           Math.abs(points[0][0]-points[1][0])<100 &&
           main.querySelectorAll('.pin').length===Math.min(14,d.places.areas.length);
       }));
-      await page.evaluate(()=>{
+      assert.equal(await page.locator('main .locator').count(),0);
+      await page.waitForSelector('main .locator',{state:'attached'});
+      await page.waitForTimeout(400);
+      assert.ok(await page.evaluate(()=>{
         const arrivals=[...main.querySelectorAll('.arrival')];
-        if(arrivals.length!==main.querySelectorAll('.pin').length) throw Error('Missing arrival');
-        for(const a of main.getAnimations({subtree:true})){
-          a.pause();
-          a.currentTime=mapStart+(arrivals.length-1)*hopTime+500;
-        }
-        if(+getComputedStyle(arrivals.at(-1)).opacity!==1)throw Error('Last city hidden');
-      });
+        return arrivals.length===main.querySelectorAll('.pin').length &&
+          +getComputedStyle(arrivals.at(-1)).opacity===1;
+      }));
+      const pin=page.locator('main .pin').first();
+      const box=await pin.boundingBox();
+      await page.mouse.move(box.x+box.width/2,box.y+box.height/2);
+      assert.ok(await page.evaluate(()=>main.querySelector('.selectedCity').textContent.includes(d.places.labels[0][0])));
+      assert.equal(await page.locator('main .locator').getAttribute('visibility'),'visible');
+      await page.mouse.move(0,0);
+      assert.equal(await page.locator('main .locator').getAttribute('visibility'),'hidden');
+      await page.locator('main .art').focus();
+      await page.keyboard.press('ArrowDown');
+      await page.keyboard.press('ArrowDown');
+      assert.ok(await page.evaluate(()=>main.querySelector('.selectedCity').textContent.includes(d.places.labels[1][0])));
+      await page.keyboard.press('Escape');
       await page.waitForTimeout(1100);
       await preview('map');
       await page.setViewportSize({width:375,height:812});

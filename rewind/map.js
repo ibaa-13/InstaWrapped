@@ -103,13 +103,66 @@ function mapArt({areas,labels}){
       <path d="M137 -36V34" stroke="${ink}" stroke-width="4" stroke-dasharray="7 5"/>
       <rect x="-202" y="-59" width="105" height="32" rx="16"/>
 
-      ${indices.map((j,i)=>cityTicket(labels[j],i,i===indices.length-1)).join('')}
+      <g class="arrivals">${indices.map((j,i)=>cityTicket(labels[j],j,i===indices.length-1)).join('')}</g>
     </g>
   </g>
   ${star(55,133,.72,cream)}${star(538,467,.92,cream)}`;
 }
 
-function animateMap(root){
+// Keep every area inspectable, including dots skipped by the flight montage.
+function exploreMap(svg,{areas,labels}){
+  if(!main.contains(svg))return;
+  const {points}=atlas(areas);
+  const arrivals=svg.querySelector('.arrivals');
+  arrivals.insertAdjacentHTML('afterend','<g class="selectedCity"/>');
+  const ticket=arrivals.nextElementSibling;
+  svg.insertAdjacentHTML('beforeend',`<g class="locator" visibility="hidden" pointer-events="none">
+    <circle r="18" fill="none" stroke="${ink}" stroke-width="8"/>
+    <circle r="18" fill="none" stroke="${cream}" stroke-width="4"/>
+    ${circle(0,0,10,ink)}${circle(0,0,7,orange)}</g>`);
+  const marker=svg.lastElementChild;
+  const art=svg.parentElement;
+  art.removeAttribute('aria-hidden');
+  art.tabIndex=0;
+  art.setAttribute('role','group');
+  art.setAttribute('aria-label','Explore places. Hover, tap or use the up and down arrows.');
+  ticket.setAttribute('aria-live','polite');
+  let selected=-1;
+  function pick(i){
+    if(i===selected)return;
+    selected=i;
+    marker.setAttribute('visibility',i<0?'hidden':'visible');
+    arrivals.setAttribute('display',i<0?'inline':'none');
+    if(i<0){ticket.replaceChildren();return}
+    if(playing)play(false);
+    marker.setAttribute('transform',`translate(${points[i]})`);
+    ticket.innerHTML=cityTicket(labels[i],i,true);
+    if(!reduced)animatePart(ticket,[{translate:'0 9px',opacity:0},{translate:'0 0',opacity:1}],180);
+  }
+  function inspect(e,tap){
+    const pos=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+    const reach=Math.max(18,(tap?24:12)*600/svg.getBoundingClientRect().width);
+    const hits=points.map(([x,y],i)=>({i,r:Math.hypot(x-pos.x,y-pos.y)}))
+      .filter(p=>p.r<=reach).sort((a,b)=>a.r-b.r);
+    // Let repeated taps cycle through overlapping pins at world scale.
+    const next=tap&&hits.length?(hits.findIndex(p=>p.i===selected)+1)%hits.length:0;
+    svg.style.cursor=hits.length?'pointer':'';
+    pick(hits[next]?.i??-1);
+  }
+  svg.onpointermove=e=>{if(e.pointerType==='mouse'&&!e.buttons)inspect(e,false)};
+  svg.onpointerleave=e=>{if(e.pointerType==='mouse')pick(-1)};
+  svg.onclick=e=>inspect(e,e.pointerType==='touch');
+  art.onblur=()=>pick(-1);
+  art.onkeydown=e=>{
+    if(e.key==='Escape')pick(-1);
+    if(!['ArrowUp','ArrowDown'].includes(e.key))return;
+    e.preventDefault();
+    const step=e.key==='ArrowDown'?1:-1;
+    pick(((selected<0&&step<0?0:selected)+step+points.length)%points.length);
+  };
+}
+
+function animateMap(root,places){
   const find=s=>root.querySelector(s);
   animatePart(find('.terrain'),[
     {transform:'scale(2.4) rotate(-26deg)'},{transform:'none'}
@@ -131,7 +184,10 @@ function animateMap(root){
       const angle=Math.atan2(b.y-a.y,b.x-a.x);
       return {transform:`translate(${x}px,${y}px) rotate(${angle}rad)`,opacity:Math.min(1,j/3,(24-j)/3)};
     });
-    jet.animate(frames,{duration:flight,delay});
+    const flightAnimation=jet.animate(frames,{duration:flight,delay});
+    if(places&&i===hops.length-1){
+      flightAnimation.onfinish=()=>exploreMap(jet.ownerSVGElement,places);
+    }
   });
   root.querySelectorAll('.pin').forEach((pin,i)=>{
     const delay=start+i*duration-100;

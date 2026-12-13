@@ -190,3 +190,61 @@ function instantCamera(){
     <path d="M-51 24C-111-17-69-45-51-21C-31-45 9-17-51 24Z" fill="${ink}"/>
     ${label('+1',30,17,48)}</g></g>`;
 }
+
+// A filing pocket full of good intentions. The resting pose is the PNG artwork.
+function savedFolder(){
+  const violet='#5946e8', gold='#ffcc44';
+  const prints=[
+    `<rect width="164" height="176" fill="${pink}"/>
+      ${circle(54,52,32,gold)}
+      <path d="M0 121L58 57 91 95 125 60 164 123V176H0Z" fill="${violet}"/>
+      <path d="M0 131Q44 85 89 130T164 120V176H0Z" fill="${lime}"/>
+      <path d="M63 43q10 -9 19 0q10 -9 19 0" fill="none" stroke="${ink}" stroke-width="5"/>`,
+    `<rect width="164" height="176" fill="${orange}"/>
+      <g class="disc">${circle(82,86,75)}
+      ${loop(5,i=>`<circle cx="82" cy="86" r="${40+i*7}" fill="none" stroke="#444061" stroke-width="2"/>`)}
+      <path d="M21 54A69 69 0 0 1 48 26L67 59 55 70Z M143 118A69 69 0 0 1 116 146L97 113 109 102Z" fill="${cream}" opacity=".6"/>
+      ${circle(82,86,30,pink)}${circle(82,86,7)}</g>`,
+    `<rect width="164" height="176" fill="${violet}"/>
+      <g stroke="${ink}" stroke-width="5" stroke-linejoin="round">
+        <path d="M17 42Q82 -2 147 42L82 155Z" fill="${gold}"/>
+        <path d="M25 43Q82 7 139 43" fill="none" stroke-width="24" stroke-linecap="round"/>
+        <path d="M25 43Q82 7 139 43" fill="none" stroke="${orange}" stroke-width="14" stroke-linecap="round"/>
+        ${circle(58,65,14,orange)}${circle(104,56,13,orange)}${circle(81,104,12,orange)}
+      </g>`
+  ];
+  const cards=[[82,122,-18],[360,108,17],[215,48,-4]];
+  return `<g transform="rotate(-5 300 300)">
+    <g class="pocket">
+      <path d="M86 479L64 226Q61 195 90 195H193L230 224H509Q542 224 534 262L508 479Z" fill="${orange}" stroke="${ink}" stroke-width="9"/>
+      ${cards.map(([x,y,a],i)=>`<g transform="translate(${x} ${y})"><g class="fileDrop">
+        <g transform="rotate(${a} 82 190)"><g class="filePeek">
+          <rect x="-7" y="-3" width="192" height="254" rx="15"/>
+          <rect x="-14" y="-14" width="192" height="254" rx="15" fill="${cream}" stroke="${ink}" stroke-width="7"/>
+          ${prints[i]}
+          <path d="M4 196H83M4 210H51" stroke="${ink}" stroke-width="7" stroke-linecap="round"/>
+          <path d="M136 187h23v31l-12-8-11 8Z"/>
+        </g></g></g></g>`).join('')}
+      <path d="M62 303H560L521 518Q517 550 483 550H147Q112 550 106 519Z"/>
+      <path d="M44 301Q40 276 64 276H216L254 308H541Q565 308 558 336L513 508Q506 536 479 536H135Q103 536 97 507Z" fill="${lime}" stroke="${ink}" stroke-width="9" stroke-linejoin="round"/>
+      <path d="M69 296H206L244 329H526" stroke="${cream}" stroke-width="8" fill="none" stroke-linecap="round"/>
+      <path d="M110 475L119 505Q121 515 138 515H471Q490 515 493 500L531 352" stroke="${ink}" stroke-width="4" stroke-dasharray="9 9" fill="none"/>
+      <g class="bookmark">
+        <path d="M235 367Q235 348 254 348H346Q365 348 365 367V495L300 456 235 495Z" stroke="${ink}" stroke-width="8" stroke-linejoin="round"/>
+        <g class="blink" fill="${cream}"><ellipse cx="277" cy="390" rx="7" ry="16"/><ellipse cx="323" cy="390" rx="7" ry="16"/></g>
+        <path d="M277 418Q300 447 323 418" stroke="${cream}" stroke-width="7" stroke-linecap="round" fill="none"/>
+      </g>
+      <g transform="translate(472 437) rotate(17)">
+        ${circle(4,9,73)}${circle(0,0,73)}${circle(0,0,66,pink)}
+        ${loop(12,i=>`<path transform="rotate(${i*30})" d="M0 -58v10" stroke="${ink}" stroke-width="5"/>`)}
+        <path d="M0 0L-23 -16" stroke="${ink}" stroke-width="9" stroke-linecap="round"/>
+        <path class="minute" d="M0 0V-39" stroke="${ink}" stroke-width="7" stroke-linecap="round"/>
+        ${circle(0,0,8)}${circle(0,0,3,cream)}
+      </g>
+      <g transform="translate(150 391) rotate(-11)">
+        <rect x="-63" y="-32" width="126" height="64" rx="14" fill="${cream}" stroke="${ink}" stroke-width="6"/>
+        ${loop(16,i=>`<rect x="${-46+i*6}" y="-18" width="${i%3?3:5}" height="36"/>`)}
+      </g>
+    </g></g>
+    ${star(65,96,.8,cream)}${star(528,66,.55)}${star(546,511,.8,cream)}`;
+}
