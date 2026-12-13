@@ -88,6 +88,20 @@ const path = require('node:path');
     await page.emulateMedia({reducedMotion:'no-preference'});
     await page.reload();
     await preview('cover');
+    const mapButton=page.locator('nav [aria-label="On the map"]');
+    if(await mapButton.count()){
+      await mapButton.click();
+      assert.ok(await page.evaluate(()=>{
+        const path=main.querySelector('.hop');
+        const coast=main.querySelector('.terrain path');
+        const {points}=atlas([[0,179],[0,-179],[2,179]]);
+        return path.getAnimations().length && coast.getTotalLength()>0 &&
+          Math.abs(points[0][0]-points[1][0])<100 &&
+          main.querySelectorAll('.pin').length===Math.min(14,d.places.areas.length);
+      }));
+      await preview('map');
+      await page.evaluate(()=>show(0));
+    }
     await page.click('main .cta');
     if(await page.evaluate(()=>tracks.length>0)){
       await page.waitForFunction(()=>audio.loop&&audio.currentTime>0&&tracks[current].count===most);

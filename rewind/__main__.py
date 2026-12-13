@@ -12,6 +12,11 @@ def render(stats):
     for ext in ("css", "js", "art", "export", "player", "motion"):
         path = here / (f"{ext}.js" if ext in ("art", "export", "player", "motion") else f"story.{ext}")
         page = page.replace("{{" + ext + "}}", path.read_text("utf8"))
+    map_script = ""
+    if stats.get("places"):
+        world = (here / "world.json").read_text("utf8")
+        map_script = (here / "map.js").read_text("utf8").replace("/*world*/[]", world)
+    page = page.replace("{{map}}", map_script)
     return page.replace("{{data}}", json.dumps(stats).replace("<", "\\u003c"))
 
 

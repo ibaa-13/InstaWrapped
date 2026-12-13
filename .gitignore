@@ -22,6 +22,9 @@
 !/rewind/music.py
 !/rewind/audio_tools.py
 !/rewind/art.js
+!/rewind/map.js
+!/rewind/world.json
+!/rewind/places.py
 !/rewind/export.js
 !/rewind/player.js
 !/rewind/motion.js

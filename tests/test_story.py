@@ -20,6 +20,45 @@ class StoryTests(unittest.TestCase):
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(json.dumps(data), encoding="utf8")
 
+    def test_map_needs_variety(self):
+        for pairs in [
+            [(1, 1), (3, 3), (6, 6)],
+            [(0, 0), (91, 5), ("NaN", 10), (1, 1), (5, 5), (1, 1), (1, 1)],
+            [(0, 179.95), (0, -179.95), (0, 179.9), (1, 175)],
+        ]:
+            self.put("stories.json", [
+                {"timestamp": self.stamp+i, "location": {"latitude": lat, "longitude": lon}}
+                for i, (lat, lon) in enumerate(pairs)])
+            stats = analyze(self.root)
+            self.assertNotIn("places", stats)
+            self.assertNotIn("const outlines=", render(stats))
+
+    def test_map_from_posts_only(self):
+        self.put("posts.json", [{"timestamp": self.stamp+10*i,
+            "label_values": [{"media": [{"latitude": 20, "longitude": i}]}]}
+            for i in range(4)])
+        stats = analyze(self.root)
+        self.assertEqual(stats["posts"], 4)
+        self.assertEqual(len(stats["places"]["areas"]), 4)
+
+    def test_local_map(self):
+        def media(lat, kind="photo"):
+            return {"media_metadata": {kind+"_metadata": {"exif_data": [
+                {"latitude": str(lat), "longitude": "0"}]}}}
+        self.put("stories_1.json", {"ig_stories": [
+            {"creation_timestamp": self.stamp+i, **media(lat, "video")}
+            for i, lat in enumerate([1.123456, 1.13, 4])]})
+        self.put("posts.json", [
+            {"timestamp": self.stamp+i, "label_values": [{"media": [media(i)]}]}
+            for i in (7, 10)])
+        self.put("posts_1.json", [{"timestamp": self.stamp+8, "media": [media(7), media(11)]}])
+        stats = analyze(self.root)
+        self.assertEqual(stats["places"], {"total": 5, "areas": [[1.1, 0], [4, 0], [7, 0], [10, 0]]})
+        self.assertEqual(stats["posts"], 1)
+        html = render(stats)
+        self.assertIn("const outlines=[", html)
+        self.assertNotIn("1.123456", html)
+
     def test_no_input(self):
         with self.assertRaises(ValueError):
             analyze(self.root)

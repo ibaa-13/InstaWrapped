@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import re
 
+from .places import location, map_summary
 from .music import clean, metadata, mix, story_video
 
 
@@ -64,6 +65,7 @@ def emoji_counts(text):
 
 def analyze(folder, *, names=False, story_audio=False, auto_install=False):
     people, candidates, titles_by_thread = {}, [], {}
+    locations, post_metadata, located_posts = [], [], set()
     genres, songs = Counter(), Counter()
     events = {key: [] for key in SOURCES.values()}
     participants, chats = Counter(), {}
@@ -85,11 +87,18 @@ def analyze(folder, *, names=False, story_audio=False, auto_install=False):
         for row in records(data):
             if not isinstance(row, dict):
                 continue
-            # Some exports also include a separate metadata record for a carousel.
-            if name == "posts" and not row.get("media"):
-                continue
             if stamp := timestamp(row):
+                point = location(row) if name in ("stories", "posts") else None
+                # Carousel metadata can be in a second file, one second apart.
+                if name == "posts" and not row.get("media"):
+                    if point:
+                        post_metadata.append((stamp, point))
+                    continue
                 events[SOURCES[name]].append(datetime.fromtimestamp(stamp))
+                if point:
+                    locations.append((stamp, point))
+                    if name == "posts":
+                        located_posts.add(stamp)
                 if name == "stories":
                     tags, titles = metadata(row)
                     genres.update(tags)
@@ -101,6 +110,16 @@ def analyze(folder, *, names=False, story_audio=False, auto_install=False):
 
     stats = {key: len(values) for key, values in events.items()}
     stats.update(genres=genres.most_common(5), songs=songs.most_common(5))
+    metadata_only = not events['posts']
+    for stamp, point in post_metadata:
+        if located_posts.isdisjoint((stamp-1, stamp, stamp+1)):
+            locations.append((stamp, point))
+            located_posts.add(stamp)
+            if metadata_only:
+                events["posts"].append(datetime.fromtimestamp(stamp))
+                stats["posts"] += 1
+    if places := map_summary(locations):
+        stats["places"] = places
     if candidates:
         stats.update(mix(candidates, auto_install=auto_install))
     # Only attribute outgoing messages to a unique recurring participant.

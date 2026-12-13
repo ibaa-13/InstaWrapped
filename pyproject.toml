@@ -17,7 +17,7 @@ insta-rewind = "rewind.__main__:main"
 packages = ["rewind"]
 
 [tool.setuptools.package-data]
-rewind = ["story.html", "story.css", "story.js", "art.js", "export.js", "player.js", "motion.js"]
+rewind = ["story.html", "story.css", "story.js", "art.js", "map.js", "world.json", "export.js", "player.js", "motion.js"]
 
 [project.optional-dependencies]
 audio = ["numpy>=1.23,<3", "imageio-ffmpeg>=0.5,<1"]

@@ -71,7 +71,7 @@ The agent can handle setup and generation with your permission. Instagram may re
 You need a computer and [Python 3.10 or newer](https://www.python.org/downloads/). If you already have a generated recap, double-click `output/index.html` to watch it offline. You only need Python to create a new one.
 
 > [!IMPORTANT]
-> Choose a local folder outside cloud sync so other apps won’t automatically upload your files. Keep your Instagram download, `data` and `output` private. The HTML can include display names and audio, including background voices. Review images before sharing them. Use `--no-story-audio` to exclude recordings.
+> Choose a local folder outside cloud sync so other apps won’t automatically upload your files. Keep your Instagram download, `data` and `output` private. The HTML can include approximate map locations, display names and audio, including background voices. Review images before sharing them. Use `--no-story-audio` to exclude recordings.
 
 ### 1. Get the project
 
@@ -183,6 +183,18 @@ For example, `py -3 run.py --offline --names` on Windows uses names and avoids d
 <p align="center"><em>All screenshots use fictional demo data. Your chapters and jokes depend on your activity.</em></p>
 
 ## Troubleshooting
+
+<details>
+<summary><strong>Why didn’t I get a map?</strong></summary>
+
+**On the map** appears when at least four stories or posts include usable coordinates and at least three areas are 50 km or more apart. Nearby locations are grouped around the first pin in each area. One country is enough. Instagram sometimes leaves coordinates out of the export.
+
+The lines follow the order in which areas first appear in your posts and stories. They don’t show your actual route. For a busy map, the animation highlights up to 14 stops and shows the remaining areas as dots.
+
+The app rounds coordinates to one decimal place before saving the recap. The map can still reveal places you know, so check it before sharing. The [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) world map is bundled with the app. It uses simplified 1:110m country outlines, so small islands and coastlines may be missing or approximate. No map service receives your coordinates.
+
+</details>
+
 
 | What you see | What to try |
 | --- | --- |

@@ -84,6 +84,13 @@ if(d.voice) add('Mic check',pink,lime,d.voice,d.voice===1?'voice note sent.':'vo
 if(d.stories) add('The director’s cut',lime,blue,d.stories,noun(d.stories,'story','stories')+' published.',
   `You dropped ${d.storyPeak[1]} on ${date(d.storyPeak[0])}. ${d.posts?'Meanwhile, the grid got '+num(d.posts)+(d.posts===1?' post. ':' posts. '):''}Exclusively in cinemas for 24 hours.`,
   `<g class="float">${loop(5,i=>`<g transform="rotate(${i*9-22} 300 420)"><rect x="141" y="82" width="318" height="437" rx="46" stroke="${ink}" stroke-width="6" fill="${[pink,cream,orange,ink,blue][i]}"/>${i===4?circle(300,300,121,lime)+face+loop(8,j=>`<rect x="${168+j*34}" y="119" width="30" height="5" fill="white"/>`):''}</g>`)}</g>${star(523,378,1)}`);
+if(d.places){
+  const {areas,total}=d.places;
+  add('On the map',blue,lime,areas.length,'areas in the frame.',
+    `${num(total)} geotagged uploads. `+
+    (areas.length>=8?'Your camera roll just landed a book deal. Travel section.':'Location scouting for the sequel?'),
+    mapArt(areas));
+}
 if(d.likes+d.hearts) add('Heart department',cream,pink,d.likes+d.hearts,noun(d.likes+d.hearts,'heart')+' handed out.',
   `${[d.hearts&&num(d.hearts)+' story '+noun(d.hearts,'like'),d.likes&&num(d.likes)+' post '+noun(d.likes,'like')].filter(Boolean).join(' and ')}. ${d.comments?'You also left '+num(d.comments)+' '+noun(d.comments,'comment')+'. ':''}A very hands-on approach to emotional support.`,heart);
 if(d.saves) add('For later',blue,lime,d.saves,noun(d.saves,'post')+' saved for later.',
@@ -222,6 +229,7 @@ function show(n){
     else b.removeAttribute('aria-current');
   });
   directScene(p,!old);
+  if(!reduced && p.title==='On the map')animateMap(main);
   stageScene(p,previous);
   if(main.dataset.sent!=='true')moveRanks(previous,index);
   main.dataset.sent='false';
