@@ -119,6 +119,24 @@ function moon(){
     ${star(367,233,1.3,lime)}${star(438,132,.6,pink)}${star(94,453,.92)}`;
 }
 
+function accountSticker(night=false){
+  if(!d.username)return '';
+  const handle='@'+d.username;
+  const ctx=document.createElement('canvas').getContext('2d');
+  ctx.font='900 36px Arial, sans-serif';
+  const width=Math.min(night?392:312,Math.ceil(ctx.measureText(handle).width));
+  const x=night?300:Math.max(355,236+width/2);
+  return `<g transform="translate(${x} ${night?530:514}) rotate(${night?-4:6})">
+    <g class="accountSticker">
+      <rect x="${-width/2-18}" y="-25" width="${width+48}" height="62" rx="31"/>
+      <rect x="${-width/2-24}" y="-31" width="${width+48}" height="62" rx="31"
+        stroke="${ink}" stroke-width="6" fill="${night?lime:cream}"/>
+      <text x="0" y="11" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="36"
+        textLength="${width}" lengthAdjust="spacingAndGlyphs">${escapeText(handle)}</text>
+    </g>
+  </g>`;
+}
+
 function avatar(id,x,y,r){
   return `<clipPath id="${id}"><circle cx="${x}" cy="${y}" r="${r}"/></clipPath>
     <image class="portrait" href="${d.portrait}" clip-path="url(#${id})"
@@ -169,6 +187,7 @@ function sleepyPhone(){
       ${star(187,428,.48,cream)}${star(289,474,.45,cream)}${star(396,423,.56,cream)}
     </g>
   </g>
+  ${accountSticker(true)}
   ${d.portrait?dreamPhoto():''}
   ${loop(3,i=>`<g transform="translate(${d.portrait?130-i*42:444+i*43} ${180-i*49})"><g class="zzz" style="--i:${i}">${label('Z',0,0,37+i*12,cream)}</g></g>`)}`;
 }
@@ -214,7 +233,8 @@ function instantCamera(){
   <g transform="translate(116 492) rotate(13)"><g class="float">
     <path d="M-71-43H58Q86-43 86-16V18Q86 43 58 43H-14L-46 68V43H-71Q-97 43-97 17V-16Q-97-43-71-43Z" stroke="${ink}" stroke-width="7" fill="${pink}"/>
     <path d="M-51 24C-111-17-69-45-51-21C-31-45 9-17-51 24Z" fill="${ink}"/>
-    ${label('+1',30,17,48)}</g></g>`;
+    ${label('+1',30,17,48)}</g></g>
+  ${accountSticker()}`;
 }
 
 // A filing pocket full of good intentions. The resting pose is the PNG artwork.

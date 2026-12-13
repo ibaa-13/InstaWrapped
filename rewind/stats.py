@@ -64,8 +64,30 @@ def emoji_counts(text):
         r"[\U0001F300-\U0001F3FA\U0001F400-\U0001FAFF\u2600-\u27BF]", text))
 
 
-def analyze(folder, *, names=False, profile_photo=True, story_audio=False, auto_install=False):
+def profile_handles(data):
+    """Read only the account handle, never a display name or a DM participant."""
+    if not isinstance(data, dict):
+        return
+    rows = data.get("profile_user", [data])
+    for row in rows if isinstance(rows, list) else []:
+        if not isinstance(row, dict):
+            continue
+        fields = row.get("string_map_data")
+        field = fields.get("Username") if isinstance(fields, dict) else None
+        values = [field.get("value")] if isinstance(field, dict) else []
+        labels = row.get("label_values")
+        if isinstance(labels, list):
+            values.extend(v.get("value") for v in labels
+                          if isinstance(v, dict) and v.get("label") == "Username")
+        for value in values:
+            if isinstance(value, str) and re.fullmatch(r"@?[A-Za-z0-9_.]{1,30}", value.strip()):
+                yield value.strip().removeprefix("@").lower()
+
+
+def analyze(folder, *, names=False, profile_photo=True, username=True,
+            story_audio=False, auto_install=False):
     people, candidates, titles_by_thread = {}, [], {}
+    handles = set()
     photos = []
     locations, post_metadata, located_posts = [], [], set()
     genres, songs = Counter(), Counter()
@@ -73,6 +95,12 @@ def analyze(folder, *, names=False, profile_photo=True, story_audio=False, auto_
     participants, chats = Counter(), {}
     for path in sorted(Path(folder).rglob("*.json")):
         name = re.sub(r"_\d+$", "", path.stem)
+        if username and name in ("personal_information", "instagram_profile_information"):
+            try:
+                handles.update(profile_handles(json.loads(path.read_bytes())))
+            except (ValueError, OSError):
+                pass
+            continue
         if profile_photo and name == "profile_photos":
             try:
                 entries = records(json.loads(path.read_bytes()))
@@ -120,6 +148,8 @@ def analyze(folder, *, names=False, profile_photo=True, story_audio=False, auto_
                             candidates.append((video, stamp, set(tags + titles)))
 
     stats = {key: len(values) for key, values in events.items()}
+    if len(handles) == 1:
+        stats["username"] = handles.pop()
     if photo := portrait(folder, photos):
         stats["portrait"] = photo
     stats.update(genres=genres.most_common(5), songs=songs.most_common(5))

@@ -74,6 +74,24 @@ class StoryTests(unittest.TestCase):
         self.assertIn("const outlines=[", html)
         self.assertNotIn("1.123456", html)
 
+    def test_account_handle(self):
+        self.put("stories.json", [{"creation_timestamp": self.stamp}])
+        self.put("account/personal_information.json", {"profile_user": [{"string_map_data": {
+            "Username": {"value": "@Example_Name.23"}, "Name": {"value": "Private Name"}}}]})
+        stats = analyze(self.root)
+        self.assertEqual(stats["username"], "example_name.23")
+        self.assertNotIn("Private Name", render(stats))
+        self.assertNotIn("username", analyze(self.root, username=False))
+        self.put("account/personal_information.json", {"profile_user": [{"string_map_data": {
+            "Username": {"value": "<script>"}}}]})
+        self.assertNotIn("username", analyze(self.root))
+        self.put("instagram_profile_information.json",
+                 {"label_values": [{"label": "Username", "value": "w"*30}]})
+        self.assertEqual(analyze(self.root)["username"], "w"*30)
+        self.put("other/personal_information.json",
+                 {"label_values": [{"label": "Username", "value": "second_account"}]})
+        self.assertNotIn("username", analyze(self.root))
+
     def test_latest_available_profile_photo(self):
         import base64
         self.put("export/stories.json", [{"creation_timestamp": self.stamp}])

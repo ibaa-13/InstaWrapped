@@ -25,6 +25,8 @@ def main():
     parser.add_argument("folder", type=Path, nargs="?", default=Path("data"))
     parser.add_argument("--no-open", action="store_true")
     parser.add_argument("--names", action="store_true", help="Include top DM display names")
+    parser.add_argument("--no-username", action="store_true",
+                        help="Omit your Instagram handle from the recap and saved images")
     parser.add_argument("--no-profile-photo", action="store_true",
                         help="Omit your profile picture from the recap and saved images")
     parser.add_argument("--story-audio", action=argparse.BooleanOptionalAction, default=True,
@@ -36,7 +38,7 @@ def main():
         if not args.folder.is_dir():
             parser.error(f"Folder '{args.folder}' missing. Extract the Instagram JSON export into data first.")
         stats = analyze(args.folder, names=args.names, profile_photo=not args.no_profile_photo,
-                        story_audio=args.story_audio,
+                        username=not args.no_username, story_audio=args.story_audio,
                         auto_install=not args.offline)
         if args.story_audio and not stats.get("tracks"):
             print("No usable story clips. The built-in beat and local file picker are available.")

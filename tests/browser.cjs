@@ -60,6 +60,9 @@ const path = require('node:path');
       };
       for(let i=0;i<pages.length;i++){
         show(i);
+        const handle=main.querySelector('.accountSticker text')?.textContent;
+        const showHandle=d.username&&(i===0||i===pages.length-1);
+        if(handle!==(showHandle?'@'+d.username:undefined))throw Error('Unexpected handle placement');
         const portrait=main.querySelector('image.portrait');
         const expected=!!d.portrait&&(i===0||i===pages.length-1);
         if(!!portrait!==expected)throw Error('Unexpected profile photo placement');
@@ -114,7 +117,7 @@ const path = require('node:path');
     assert.equal(await page.evaluate(()=>pages.some(p=>p.title==='Your DM regulars')),false);
     await page.emulateMedia({reducedMotion:'no-preference'});
     await page.reload();
-    if(process.env.PREVIEW)await page.waitForTimeout(1500);
+    if(process.env.PREVIEW)await page.waitForTimeout(1800);
     await preview('cover');
     const saves=page.locator('nav [aria-label="For later"]');
     if(await saves.count()){
@@ -269,7 +272,7 @@ const path = require('node:path');
     }
     await page.click('nav button:last-child');
     assert.equal(await page.locator('main .cta').innerText().then(t=>t.startsWith('Replay')),true);
-    await page.waitForTimeout(2300);
+    await page.waitForTimeout(2700);
     assert.equal(await page.locator('main .finalActions a').getAttribute('href'),'https://github.com/ibaa-13/InstaWrapped');
     assert.ok(await page.locator('main .stat').count()>0);
     assert.equal(await page.locator('main h2').textContent(),'Stop doomscrolling.');

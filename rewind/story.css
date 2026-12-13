@@ -271,3 +271,6 @@ h1 b{display:inline-block;font-weight:inherit;transform-origin:50% 95%;animation
 .dreamPhoto{transform-origin:390px 247px;animation:dreamPop .85s 1.05s cubic-bezier(.2,1.42,.38,1) backwards,dreamFloat 5s 1.9s ease-in-out infinite}
 @keyframes dreamPop{from{opacity:0;transform:scale(.04) rotate(-18deg)}}
 @keyframes dreamFloat{50%{transform:translate(3px,-12px) rotate(3deg)}}
+
+.accountSticker{animation:stickHandle .55s 1.85s cubic-bezier(.22,1.35,.4,1) backwards}
+@keyframes stickHandle{from{opacity:0;transform:translateY(35px) rotate(-15deg) scale(.4)}}
