@@ -14,6 +14,7 @@ const path = require('node:path');
       if (/^https?:/.test(req.url())) errors.push('External request');
     });
     await page.goto(pathToFileURL(path.resolve('output/index.html')).href);
+    assert.equal(await page.locator('h1').textContent(),'Ready?');
     assert.equal(await page.locator('.brand').textContent(),'InstaWrapped');
     assert.equal(await page.locator('.brand').getAttribute('href'),'https://github.com/ibaa-13/InstaWrapped');
     assert.equal(await page.locator('#menu,#list').count(),0);

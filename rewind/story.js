@@ -19,16 +19,6 @@ function burst(r,n=18,ratio=.8,c=lime){
 const face = `<g transform="rotate(-13 300 300)"><g class="blink">
   <ellipse cx="269" cy="273" rx="12" ry="32"/><ellipse cx="331" cy="273" rx="12" ry="32"/></g>
   <path d="M232 314 C250 398 350 398 368 314 M218 320 l27 -12 M354 308 l27 12" fill="none" stroke="${ink}" stroke-width="11" stroke-linecap="round"/></g>`;
-function vinyl(){
-  return ribbon(cream)+`${circle(300,300,246)}
-    <g class="spin">${loop(18,i=>`<circle cx="300" cy="300" r="${132+i*6.3}" fill="none" stroke="${pink}" stroke-width="${i%5===0?2:1}" opacity=".52"/>`)}
-    <path d="M67 300 A233 233 0 0 1 120 152L204 221 A125 125 0 0 0 175 300Z M533 300 A233 233 0 0 1 480 448L396 379 A125 125 0 0 0 425 300Z" fill="url(#shine)"/>
-    ${loop(3,i=>`<path transform="rotate(${120*i} 300 300)" d="M300 62a238 238 0 0 1 55 6" stroke="${cream}" stroke-width="4" fill="none"/>`)}</g>
-    ${circle(300,300,120,lime)}${face}
-    <g transform="translate(465 127) rotate(13)"><g class="float"><rect x="-110" y="-52" width="220" height="104" rx="52" fill="${cream}" stroke="${ink}" stroke-width="5"/>${label(year,0,25,73)}</g></g>
-    <path class="float" d="M47 434q-7 64 57 28t39 28t41 25t53 31" stroke="${lime}" stroke-width="24" fill="none" stroke-linecap="round"/>
-    ${star(112,109,1.05,cream)}${star(53,163,.47)}${star(511,460,1.22,cream)}${star(564,409,.54)}`;
-}
 function flower(text,color){
   return `<g class="spin">${loop(12,i=>`<ellipse transform="rotate(${i*30} 300 300)" cx="300" cy="166" rx="67" ry="132" fill="${color}" stroke="${ink}" stroke-width="5"/>`)}</g>
     ${circle(300,300,146)}${text?label(text,300,329,84,cream):circle(300,300,139,lime)+face}`;
@@ -42,7 +32,7 @@ function add(title,bg,accent,value,line,sub,art){
   pages.push({title,bg,accent,value,line,sub,art});
 }
 const noun=(n,word,plural=word+'s')=>n===1?word:plural;
-add('Your year',pink,lime,null,'', '',vinyl());
+add('Your year',pink,lime,null,'Ready?', 'Your year, caught on camera.',instantCamera());
 const genre=d.genres[0];
 add('Your story soundtrack',blue,lime,genre?genre[1]:'♫',
   genre?(genre[1]===1?'story':'stories')+' tagged '+escapeText(genre[0])+'.':'Pick your soundtrack.',
@@ -122,14 +112,14 @@ function highlights(data){
     [num(n),noun(n,label,plural)]);
 }
 const recap=highlights(d);
-add('The credits','#30218b',lime,null,'Stop doomscrolling.','Go get some rest.',sleepyPhone());
+add('The credits','#20174d',lime,null,'Stop doomscrolling.','Go get some rest.',sleepyPhone());
 
 function finale(page){
   const sides=[0,1].map(side=>`<div class="recap side${side}">${recap.map(([value,name],i)=>
-    i%2===side?`<div class="stat" style="--i:${i}"><strong>${value}</strong><span>${name}</span></div>`:'').join('')}</div>`);
+    i%2===side?`<div class="stat" style="--i:${i};--tilt:${[-5,4,4,-5][i]}deg;--card:${[lime,pink,blue,cream][i]}"><strong>${value}</strong><span>${name}</span></div>`:'').join('')}</div>`);
   return `<article class="finale" data-bg="${page.bg}">${sides[0]}
     <div class="copy">
-      <div class="kicker">That’s a wrap · ${year}</div>
+      <div class="kicker">✦ &nbsp; That’s a wrap · ${year} &nbsp; ✦</div>
       <h2>${page.line}</h2><p>${page.sub}</p>
     </div>
     <div class="art" aria-hidden="true"><svg viewBox="0 0 600 600" fill="${ink}">${page.art}</svg></div>
@@ -189,10 +179,11 @@ function show(n){
   const old=main.querySelector("article");
   transition(old,n<previous,p.accent);
   document.body.classList.toggle("night",last);
+  document.body.classList.toggle("opening",!index);
   main.innerHTML=last?finale(p):`<article data-bg="${p.bg}"><div class="copy">
     <div class="kicker">${index?p.title:range([d.start,d.end])}</div>
     ${!index&&d.wideRange?'<div class="rangeWarning" role="status">Heads up! This recap includes older years.</div>':''}
-    ${index?`<h2>${num(p.value)}</h2><p>${p.line}</p><small>${p.sub}</small>`:'<h1>Insta<br>Wrapped</h1>'}
+    ${index?`<h2>${num(p.value)}</h2><p>${p.line}</p><small>${p.sub}</small>`:`<h1>${p.line}</h1><p class="tagline">${p.sub}</p>`}
     ${!index?`<button class="cta">${reduced?'Play with animations':'Play my year'} <b>→</b></button>`:''}</div>
     <div class="art" aria-hidden="true"><svg viewBox="0 0 600 600" fill="${ink}">
     <defs><linearGradient id="shine"><stop stop-color="white" stop-opacity=".24"/><stop offset="1" stop-color="white" stop-opacity=".03"/></linearGradient></defs>

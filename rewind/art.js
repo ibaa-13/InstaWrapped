@@ -120,7 +120,11 @@ function moon(){
 }
 
 function sleepyPhone(){
-  return `<g class="dreamOrbit">
+  return `<g class="halo">
+    ${circle(300,304,271,'#423287')}
+    ${loop(3,i=>`<circle cx="300" cy="304" r="${239+i*24}" fill="none" stroke="${blue}" stroke-width="2" opacity=".42"/>`)}
+    <path d="M152 86A205 205 0 0 0 494 303A234 234 0 1 1 152 86" fill="${cream}"/>
+    </g><g class="dreamOrbit">
     ${loop(22,i=>{
       const a=2*Math.PI*i/22;
       return circle(300+268*Math.cos(a),300+235*Math.sin(a),i%3===0?5:2.5,cream);
@@ -146,4 +150,43 @@ function sleepyPhone(){
     </g>
   </g>
   ${loop(3,i=>`<g transform="translate(${444+i*43} ${180-i*49})"><g class="zzz" style="--i:${i}">${label('Z',0,0,37+i*12,cream)}</g></g>`)}`;
+}
+
+// The printed year and the camera stay visible in the static Story export.
+function instantCamera(){
+  return `<g transform="rotate(-10 300 320)">
+    <g class="cameraRig">
+    <g class="print">
+      <rect x="191" y="32" width="270" height="217" rx="10" fill="${ink}"/>
+      <rect x="184" y="24" width="270" height="217" rx="10" fill="${cream}" stroke="${ink}" stroke-width="7"/>
+      <rect x="200" y="41" width="238" height="142" rx="4" fill="${blue}"/>
+      ${circle(398,75,22,lime)}
+      <path d="M200 148Q260 74 319 132T438 118V183H200Z" fill="${pink}"/>
+      ${label(year,319,131,87)}
+    </g>
+    <rect class="trigger" x="107" y="142" width="77" height="62" rx="16" fill="${orange}" stroke="${ink}" stroke-width="8"/>
+    <rect x="61" y="188" width="502" height="346" rx="72"/>
+    <rect x="49" y="171" width="502" height="346" rx="72" fill="${lime}" stroke="${ink}" stroke-width="9"/>
+    <rect x="183" y="184" width="273" height="12" rx="6"/>
+    <path d="M52 300H548V400H52Z" fill="${ink}"/>
+    ${loop(12,i=>`<rect x="${57+i*42}" y="309" width="39" height="39" fill="${i%2?cream:ink}"/><rect x="${57+i*42}" y="350" width="39" height="39" fill="${i%2?ink:cream}"/>`)}
+    ${circle(116,240,30)}${circle(116,240,21,orange)}${circle(109,233,6,cream)}
+    <rect x="413" y="211" width="105" height="60" rx="14"/>
+    <rect x="421" y="219" width="89" height="44" rx="9" fill="${cream}"/>
+    ${loop(7,i=>`<rect x="${428+i*12}" y="225" width="5" height="32" rx="2" fill="${blue}"/>`)}
+    ${circle(304,371,149)}${circle(300,357,149,ink)}${circle(300,357,139,cream)}
+    <g class="focusDial">${loop(48,i=>`<path d="M300 220v${i%4?8:15}" transform="rotate(${i*7.5} 300 357)" stroke="${ink}" stroke-width="4"/>`)}</g>
+    ${circle(300,357,119)}${circle(300,357,107,'#5341c6')}
+    <g class="iris">${circle(300,357,92,cream)}
+      <g class="pupil">${circle(300,357,63)}${circle(319,334,17,cream)}${circle(287,362,8,blue)}</g>
+    </g>
+    ${loop(4,i=>`<rect x="${444+i*16}" y="436" width="8" height="36" rx="4"/>`)}
+    <g transform="translate(470 236)"><g class="glint"><path d="M0-98L14-20 71-58 26-5 103 11 22 19 48 74 3 38-21 95-20 22-86 43-44-5-89-27-22-24Z" fill="${cream}"/></g></g>
+    </g>
+  </g>
+  ${star(110,119,1.03,cream)}${star(58,177,.44)}${star(535,495,.89,cream)}
+  <g transform="translate(116 492) rotate(13)"><g class="float">
+    <path d="M-71-43H58Q86-43 86-16V18Q86 43 58 43H-14L-46 68V43H-71Q-97 43-97 17V-16Q-97-43-71-43Z" stroke="${ink}" stroke-width="7" fill="${pink}"/>
+    <path d="M-51 24C-111-17-69-45-51-21C-31-45 9-17-51 24Z" fill="${ink}"/>
+    ${label('+1',30,17,48)}</g></g>`;
 }

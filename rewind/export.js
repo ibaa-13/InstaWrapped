@@ -44,7 +44,7 @@ async function storyPNG() {
   }
   if(chapter===pages.length-1){
     c.fillStyle=lime;
-    text('◀◀  REWIND    /    '+year,166,40);
+    text('◀◀  InstaWrapped    /    '+year,166,40);
     text('THAT’S A WRAP',268,42,700);
     c.fillStyle=cream;
     text(page.line,402,110);
@@ -55,19 +55,19 @@ async function storyPNG() {
     recap.forEach(([value,label],i)=>{
       const x=recap.length===1?540:297+(i%2)*486;
       const y=1395+Math.floor(i/2)*150;
-      c.fillStyle=lime;c.font='900 92px Arial';c.fillText(value,x,y,450);
+      c.fillStyle=[lime,pink,blue,cream][i];c.font='900 92px Arial';c.fillText(value,x,y,450);
       c.fillStyle=cream;c.font='bold 32px Arial';c.fillText(label.toUpperCase(),x,y+44,450);
     });
     return finish(range([d.start,d.end]),true);
   }
-  text('◀◀  REWIND    /    '+year,166,40);
+  text('◀◀  InstaWrapped    /    '+year,166,40);
   text($('.kicker').textContent.toUpperCase(),248,33,700);
   let bottom;
   if(cover){
     if(d.wideRange)text('Includes records from earlier years',310,32,700);
-    text('Insta',484,228);
-    text('Wrapped',686,221);
-    bottom=718;
+    text(page.line,532,251);
+    text(page.sub,637,55,700);
+    bottom=658;
   }else{
     const value=index===quiz?$('h2').textContent:num(page.value);
     text(value,462,226);

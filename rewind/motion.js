@@ -79,8 +79,15 @@ function directScene(page,initial){
     {translate:'0 0',scale:'1'}
   ],720,base+60,'cubic-bezier(.3,.7,.25,1)');
   if(!index){
-    $('h1').innerHTML=['Insta','Wrapped'].map((line,j)=>'<span>'+[...line].map((ch,i)=>
-      '<b style="--delay:'+(base+j*135+i*48)+'ms">'+ch+'</b>').join('')+'</span>').join('');
+    const title=$('main h1');
+    title.innerHTML='<span>'+[...title.textContent].map((ch,i)=>
+      '<b style="--delay:'+(base+i*66)+'ms">'+ch+'</b>').join('')+'</span>';
+    animatePart(art,[
+      {transform:'translate(40%,40%) rotate(38deg) scale(.12)',opacity:0},
+      {transform:'translate(-2%,-5%) rotate(-8deg) scale(1.04)',opacity:1,offset:.74},
+      {transform:'none',opacity:1}
+    ],980,base,'cubic-bezier(.22,.78,.38,1)');
+    return;
   }
   const swirls=art.querySelectorAll('.drift ellipse');
   swirls.forEach((el,i)=>{
@@ -101,11 +108,10 @@ function directScene(page,initial){
     });
   }
   const fly=title==='The delivery service';
-  const disc=!index||index===pages.length-1;
-  const intro=fly?'translate(-80%,60%) rotate(-38deg) scale(.25)':disc?
-    'translateX(75%) rotate(140deg) scale(.74)':'translateY(12%) scale(.81) rotate(-6deg)';
+
+  const intro=fly?'translate(-80%,60%) rotate(-38deg) scale(.25)':'translateY(12%) scale(.81) rotate(-6deg)';
   animatePart(art,[{opacity:0,transform:intro},{opacity:1,transform:'none'}],
-    disc||fly?1290:810,base,disc||fly?'cubic-bezier(.22,.94,.26,1.09)':easeOut);
+    fly?1290:810,base,fly?'cubic-bezier(.22,.94,.26,1.09)':easeOut);
   art.querySelectorAll('.row,.dot,.hand,.meter,.stamp').forEach(node=>{
     for(const animation of node.getAnimations())animation.currentTime=-base;
   });
@@ -113,7 +119,7 @@ function directScene(page,initial){
     node.animate([{rotate:'-42deg',scale:'0'},{rotate:'0deg',scale:'1'}],
       {duration:620,delay:base+380+i*95,easing:spring,fill:'backwards'});
   });
-  if(!index||title==='Your posting streak'||title==='Your posting personality'){
+  if(title==='Your posting streak'||title==='Your posting personality'){
     confetti(art,page.accent,base+610);
   }
   if(title==='The director’s cut'){
@@ -236,10 +242,11 @@ function stageScene(page,previous){
     nightSky(ctx,canvas);
     return;
   }
+  const cover=index===0;
   const rank=title==='In the DMs'||title==='Gossip & Meme Partners';
   const audioScene=['Mic check','Your story soundtrack','The laugh track'].includes(title);
   const swirl=['The streak','Your posting streak','The director’s cut','For later'].includes(title);
-  const intro={'The streak':'ON REPEAT','In the DMs':'INCOMING','Mic check':'SOUND ON',
+  const intro={'Your story soundtrack':'LET’S GO','The streak':'ON REPEAT','In the DMs':'INCOMING','Mic check':'SOUND ON',
     'The AI boom':'LOADING','Rush hour':'TICK TOCK','The credits':'THAT’S A WRAP'}[title];
   if(intro&&playing&&index!==previous)kineticCut(intro);
   const start=performance.now();
@@ -284,7 +291,20 @@ function stageScene(page,previous){
     ctx.lineCap='round';
     ctx.lineJoin='round';
     ctx.globalAlpha=Math.min(1,t*2);
-    if(audioScene){
+    if(cover){
+      ctx.rotate(.12*t);
+      for(let i=0;i<20;i++){
+        const a=tau*i/20;
+        const reach=.99+.13*Math.sin(t*2.2+i*1.6);
+        ctx.beginPath();
+        ctx.moveTo(0,0);
+        ctx.lineTo(reach*Math.cos(a),reach*Math.sin(a));
+        ctx.lineTo(reach*Math.cos(a+.125),reach*Math.sin(a+.125));
+        ctx.closePath();
+        ctx.fillStyle=i%2?cream:'#ffb3db';
+        ctx.fill();
+      }
+    }else if(audioScene){
       // Ripples radiate out of the microphone. Bass bends the ring edges.
       for(let j=0;j<10;j++){
         const k=(t*.31+j/10)%1;
@@ -378,7 +398,7 @@ function nightSky(ctx,canvas){
     const t=(now-start)/1000;
     ctx.clearRect(0,0,w,h);
     const glow=ctx.createRadialGradient(w*.5,h*.55,0,w*.5,h*.55,Math.min(w,h)*.63);
-    glow.addColorStop(0,'#9560ee');glow.addColorStop(1,'#30218b00');
+    glow.addColorStop(0,'#754bcf');glow.addColorStop(1,'#20174d00');
     ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);
     const spread=1-Math.pow(1-Math.min(1,t/1.85),3);
     ctx.fillStyle=cream;
