@@ -16,7 +16,6 @@ The generator runs on Python 3.10+ with **zero required third-party dependencies
 | Saved and Comments | Bookmarks and comments on posts and reels |
 | Media | Published stories and posts with media |
 | Messages | Chat volume, outgoing shares, voice clips, laughs and the emoji quiz |
-| Ads and topics | A dated sample of video and ad views |
 
 At least one supported dated record is required. Unavailable chapters are skipped. To reproduce the full experience, select all the rows. Some exports include private attachments alongside JSON. Only the optional story soundtrack reads media files.
 
@@ -44,7 +43,7 @@ Each run replaces `output/index.html`. Open that file directly in a modern brows
 
 Use the download arrow to save the current chapter as a 1080 × 1920 PNG. It pauses playback and creates a portrait layout without controls. A PNG contains no animation or audio. Check names before posting.
 
-Open **♫** to choose music. A local song plays in the current tab only. To include the top display names and a portable soundtrack from the export, install FFmpeg with MP3 encoding support on your PATH, then run
+Use **Choose music** immediately after the cover or open **♫** from any chapter. Closing the picker resumes a running slideshow. A local song plays in the current tab only. To include the top display names and a portable soundtrack from the export, install FFmpeg with MP3 encoding support on your PATH, then run
 
 ```sh
 python -m pip install ".[audio]"
@@ -67,7 +66,7 @@ Both flags are independent. Omit both for an anonymous report with the original 
 - The busiest hour combines the same clock hour across all dates. Night covers midnight to 04:59. These counts cannot measure screen time.
 - Each chat folder is one thread. All numbered message files contribute to the total, including group chats and possible system events. The unique display name appearing in the most thread participant lists is assumed to be yours if present in at least two threads. Ties disable outgoing attribution. Changed or duplicate display names can affect it.
 - A share is a message with a share field. Laughs count outgoing non-share messages with at least two consecutive “ja” or “ha” syllables, ignoring case. Emoji counts use individual Unicode symbols in the same messages. Composite emoji can split into multiple symbols. A quiz needs three distinct symbols and a unique winner.
-- Video and ad views can have much shorter retention. The sample shows its own dates. Ad counts appear alongside videos only when their date ranges match. Counts describe records in the export and may be incomplete.
+- Video and ad view histories are ignored. You can leave Ads and topics unchecked.
 
 ## Privacy and GitHub
 

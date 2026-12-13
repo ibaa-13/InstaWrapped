@@ -131,6 +131,16 @@ $('#local').onchange=e=>{
   localURL=URL.createObjectURL(file);
   choose('file');
 };
-$('#music').onclick=()=>{play(false);options();player.showModal()};
+let resumeAfterMusic=false;
+$('#music').onclick=()=>{
+  resumeAfterMusic=playing;
+  play(false);
+  options();
+  player.showModal();
+};
+player.onclose=()=>{
+  if(resumeAfterMusic&&!document.hidden)play(true);
+  resumeAfterMusic=false;
+};
 $('#sound').onclick=()=>{touchedSound=true;sound(!enabled)};
 document.onvisibilitychange=()=>{if(document.hidden){play(false);sound(false)}};

@@ -11,7 +11,7 @@ from .music import clean, metadata, mix
 SOURCES = {
     "liked_posts": "likes", "saved_posts": "saves", "story_likes": "hearts",
     "stories": "stories", "posts": "posts", "post_comments": "comments",
-    "reels_comments": "comments", "videos_watched": "videos", "ads_viewed": "ads",
+    "reels_comments": "comments",
 }
 
 
@@ -101,11 +101,6 @@ def analyze(folder, *, names=False, story_audio=False):
     stats.update(genres=genres.most_common(5), songs=songs.most_common(5))
     if candidates:
         stats.update(mix(folder, candidates))
-    for key in ("ads", "videos"):
-        dates = events.pop(key)
-        if dates:
-            stats[key + "Range"] = [min(dates).date().isoformat(), max(dates).date().isoformat()]
-
     # Only attribute outgoing messages to a unique recurring participant.
     top = participants.most_common(2)
     owner = top[0][0] if top and top[0][1] > max(1, top[1][1] if len(top)>1 else 0) else None
@@ -161,11 +156,7 @@ def analyze(folder, *, names=False, story_audio=False):
     activity = [dt for values in events.values() for dt in values] + outgoing
     timeline = activity + all_messages
     if not timeline:
-        if stats.get("videosRange") or stats.get("adsRange"):
-            timeline = [datetime.fromisoformat(d) for key in ("videosRange", "adsRange")
-                        for d in stats.get(key, [])]
-        else:
-            raise ValueError("No supported dated records. Check the extracted JSON folder.")
+        raise ValueError("No supported dated records. Check the extracted JSON folder.")
     days = Counter(dt.date() for dt in activity)
     first_date, last_date = min(timeline).date(), max(timeline).date()
     stats["year"] = last_date.year

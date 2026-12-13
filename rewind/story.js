@@ -41,6 +41,19 @@ function add(title,bg,accent,value,line,sub,art){
   pages.push({title,bg,accent,value,line,sub,art});
 }
 add('Your year',pink,lime,null,'', '',vinyl());
+const genre=d.genres[0];
+add('Your story soundtrack',blue,lime,genre?genre[1]:'♫',
+  genre?(genre[1]===1?'story':'stories')+' tagged '+escapeText(genre[0])+'.':'Pick your soundtrack.',
+  d.tracks?.length?'Let the mix play or choose a clip to keep on repeat.':'Play the built-in beat or choose a song from your device.',
+  cassette());
+const musicRows=d.songs;
+if(musicRows.length){
+  const tie=musicRows.filter(row=>row[1]===musicRows[0][1]).length;
+  add('Top story songs',blue,lime,musicRows[0][1]+'×',
+    tie>1?`${tie} songs tied for first.`:'Your most frequent story song.',
+    'Ranked by stories with an explicit track title.',
+    podium(musicRows.slice(0,6),lime,true));
+}
 if(d.days) add('The streak',lime,pink,d.streak,'consecutive days with recorded actions.',
   d.posting?'You showed up. But how often did you actually post?':'Darker squares mean more actions. Orange marks your busiest day.',calendarArt(d.calendar));
 if(d.posting){
@@ -89,26 +102,12 @@ if(d.actions){
 }
 if(d.chatPeak && d.chatPeak[1]>=100) add('Inbox overload',pink,cream,d.chatPeak[1],`messages on ${date(d.chatPeak[0])}.`,
   'Sent and received in a single day. Somewhere, a group of three typing dots is asking for overtime.',chatArt());
-if(d.videos||d.ads) add('A short sample',lime,pink,d.videos||d.ads,d.videos?'video views logged.':'ad views logged.',
-  `${range(d.videosRange||d.adsRange)} only. ${d.ads&&d.videos&&String(d.adsRange)===String(d.videosRange)?num(d.ads)+' ad views in the same window. ':''}A trailer, not the whole movie.`,
-  `<g class="orbit">${burst(267,24,.88,ink)}</g>${circle(300,300,171,pink)}<path class="bounce" d="M252 192 418 300 252 408Z"/>`);
-const musicRows=d.songs;
-if(musicRows.length){
-  const tie=musicRows.filter(row=>row[1]===musicRows[0][1]).length;
-  add('Top story songs',blue,lime,musicRows[0][1]+'×',
-    tie>1?`${tie} songs tied for first.`:'Your most frequent story song.',
-    'Ranked by stories with an explicit track title.',
-    podium(musicRows.slice(0,6),lime,true));
-}
-if(d.genres.length) add('Your story soundtrack',pink,lime,d.genres[0][1],
-  'stories tagged '+escapeText(d.genres[0][0])+'.',
-  'Your biggest genre. Even the walk to the shops deserves a closing credits sequence.',cassette());
 if(d.night>=100 && d.night>=d.actions*.15) add('After hours',blue,lime,d.night,
   'actions between midnight and 5 AM.','You and the moon were running the night shift. One of you was getting paid in sunlight.',moon());
 if(d.stories>30&&d.posts>0&&d.stories>d.posts*10) add('Your posting personality',orange,lime,'24h',
   'The Disappearing Act.',
   `${num(d.stories)} stories. ${num(d.posts)} grid ${d.posts===1?'post':'posts'}. You treat the feed like a museum and Stories like a group chat.`,trophy());
-add('The credits',pink,lime,d.actions||d.messages||d.videos||d.ads,d.actions?'recorded actions.':'records in the spotlight.',
+add('The credits',pink,lime,d.actions||d.messages,d.actions?'recorded actions.':'records in the spotlight.',
   `${range([d.start,d.end])}. That’s a wrap. Go give your thumb a little stretch.`,vinyl());
 
 const main=$('main'), menu=$('dialog'), auto=$('#auto');

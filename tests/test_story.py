@@ -37,7 +37,7 @@ class StoryTests(unittest.TestCase):
         self.assertEqual((s["actions"], s["days"], s["streak"]), (6, 4, 3))
         self.assertEqual(s["start"], "2024-02-28")
         self.assertEqual(s["posting"], [3, "2024-02-28", "2024-03-01"])
-        self.assertEqual(s["videosRange"], ["2024-02-27"] * 2)
+        self.assertNotIn("videos", s)
 
     def test_attribution_and_privacy(self):
         for name in ("alpha", "beta"):
@@ -57,10 +57,10 @@ class StoryTests(unittest.TestCase):
             self.assertNotIn(forbidden, page)
         self.assertNotIn("</script><img", render({"test": "</script><img"}))
 
-    def test_recent_only(self):
+    def test_view_history_is_ignored(self):
         self.put("ads_viewed.json", [{"timestamp": self.stamp}])
-        s = analyze(self.root)
-        self.assertEqual((s["days"], s["ads"]), (0, 1))
+        with self.assertRaises(ValueError):
+            analyze(self.root)
 
     def test_named_direct_chats_only(self):
         for i, names in enumerate((["me", "friend"], ["me", "other"], ["me", "a", "b"])):
