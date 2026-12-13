@@ -4,7 +4,9 @@
 
 **Your year on Instagram, told in stories.**
 
-Inspired by Spotify Wrapped. Built from your own Instagram download. Played offline in your browser.
+Inspired by Spotify Wrapped, InstaWrapped turns your Instagram activity into an animated recap you can watch offline.
+
+First, you’ll need to request and download your Instagram data in **JSON format**. An [AI agent](#use-an-ai-agent) can guide you through the process, or you can follow the [step-by-step download guide](#2-request-your-instagram-download) in the manual setup section.
 
 [Use an AI agent](#use-an-ai-agent) · [Manual setup](#manual-setup) · [Troubleshooting](#troubleshooting)
 
