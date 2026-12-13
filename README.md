@@ -109,7 +109,7 @@ These commands use anonymous labels and the built-in music option. Add `--names`
 - **Play my year** starts the recap. If your device requests reduced motion, the cover starts still. **Play with animations** opts in. Use the sparkle button to turn motion off again.
 - **Choose music** appears immediately after the cover. The **♫** button opens the same menu at any time. Closing it resumes a running slideshow.
 - **Auto mix** changes clips every two or three chapters. Select a clip by date to loop it or choose an audio file on your device. A local file selection lasts for the current browser tab.
-- Use the arrows, swipe or select a progress segment to move. The grid opens all chapters. The play button pauses or resumes the slideshow.
+- Use the arrows, swipe or select a progress segment to move. Hover over a progress segment to see the chapter name. The InstaWrapped logo opens the project on GitHub. The play button pauses or resumes the slideshow.
 - In **In the DMs**, switch between **All messages** and **Sent by you**.
 - The download arrow saves a **1080 × 1920 PNG** of the current chapter. This is a still image without music or controls. Review any names before posting it. The final screen has a compact recap without chat names and a link to [the project](https://github.com/ibaa-13/InstaWrapped). Every PNG includes the repository address at the bottom.
 - **Replay** starts over. To revisit later, open `output/index.html` directly.

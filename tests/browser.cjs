@@ -14,6 +14,13 @@ const path = require('node:path');
       if (/^https?:/.test(req.url())) errors.push('External request');
     });
     await page.goto(pathToFileURL(path.resolve('output/index.html')).href);
+    assert.equal(await page.locator('.brand').textContent(),'InstaWrapped');
+    assert.equal(await page.locator('.brand').getAttribute('href'),'https://github.com/ibaa-13/InstaWrapped');
+    assert.equal(await page.locator('#menu,#list').count(),0);
+    assert.ok(await page.evaluate(()=>{
+      const i=pages.findIndex(p=>p.title==='Gossip & Meme Partners');
+      return i<0 || ['The AI boom','The delivery service'].includes(pages[i-1].title);
+    }));
     for (const [width,height] of [[1100,680],[375,812],[320,568],[768,1024],[820,390],[1024,900]]) {
       await page.setViewportSize({width,height});
       const issues = await page.evaluate(() => {
@@ -67,7 +74,7 @@ const path = require('node:path');
     await page.waitForFunction(()=>!reduced&&playing&&main.getAnimations({subtree:true}).length>0);
     await page.waitForTimeout(1500);
     assert.equal(await page.locator('main .kicker').innerText().then(t=>t.toLowerCase()),'your story soundtrack');
-    assert.equal(await page.locator('#list [aria-label="A short sample"]').count(),0);
+    assert.equal(await page.locator('nav [aria-label="A short sample"]').count(),0);
     await page.click('main .pick');
     assert.ok(await page.evaluate(()=>player.open&&!playing));
     await page.keyboard.press('Escape');
@@ -153,15 +160,13 @@ const path = require('node:path');
     await page.click('#sound');
     await page.click('main .cta');
     await page.click('#auto');
-    if (await page.locator('#list [aria-label="Emoji pop quiz"]').count()) {
-      await page.click('#menu');
-      await page.click('#list [aria-label="Emoji pop quiz"]');
+    if (await page.locator('nav [aria-label="Emoji pop quiz"]').count()) {
+      await page.click('nav [aria-label="Emoji pop quiz"]');
       await page.click('main .choices button:first-child');
       await preview('quiz');
       assert.equal(await page.locator('main .choices').count(),0);
     }
-    await page.click('#menu');
-    await page.click('#list button:last-child');
+    await page.click('nav button:last-child');
     assert.equal(await page.locator('main .cta').innerText().then(t=>t.startsWith('Replay')),true);
     await page.waitForTimeout(2300);
     assert.equal(await page.locator('main .finalActions a').getAttribute('href'),'https://github.com/ibaa-13/InstaWrapped');

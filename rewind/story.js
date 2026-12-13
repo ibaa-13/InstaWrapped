@@ -4,7 +4,7 @@ const num = n => n.toLocaleString('en-US');
 const date = s => new Date(s+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
 const range = ([a,b]) => date(a)+(a===b?'':' – '+date(b));
 const year = String(d.year);
-const repository='github.com/ibaa-13/InstaWrapped';
+const repository=$('.brand').href.slice('https://'.length);
 const ink='#141313', pink='#ff79ba', lime='#d6fe46', cream='#fff9e9', blue='#95baff', orange='#ff6637';
 const loop = (n,f) => Array.from({length:n},(_,i)=>f(i)).join('');
 const circle = (x,y,r,c=ink) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
@@ -66,6 +66,13 @@ if(d.posting){
 if(d.messages) add('In the DMs',blue,lime,d.messages,`${noun(d.messages,'message')} in ${num(d.threads)} ${noun(d.threads,'chat')}.`,
   (d.sent?`You sent ${num(d.sent)}. `:'')+'Ranked by sent + received, including groups.',
   podium(d.combined,lime));
+if(d.shares&&year!=='2026') add('The delivery service',pink,lime,d.shares,noun(d.shares,'share')+' sent in the DMs.',
+  'Your love language is “this reminded me of you.”',
+  `<g class="float">${loop(6,i=>`<path d="M45 222L555 66 351 542 254 316Z M254 316 555 66" transform="translate(${-i*8} ${i*11}) scale(.96)" stroke="${ink}" stroke-width="6" fill="${i===5?lime:cream}"/>`)}</g>${star(128,108,1)}${star(470,427,1,cream)}`);
+if(d.shares&&year==='2026') add('The AI boom',blue,lime,'$0',
+  'in venture funding.',
+  d.shares<10?`You shared ${num(d.shares)} ${noun(d.shares,'post')} by DM. Your recommendation engine is still in private beta.`:
+  `You made ${num(d.shares)} recommendations by DM. Silicon Valley calls that an AI startup. ${d.shares>=100?'Your friends call it “please, it’s 2 AM.”':'You call it sending memes.'}`,robot());
 if(d.sharedTo.length) add('Gossip & Meme Partners',lime,pink,d.sharedTo[0][1],
   noun(d.sharedTo[0][1],'share')+' sent to your #1.',
   d.sharedTo[0][1]===1?'The pilot episode of your meme exchange.':'Your most trusted distribution list. “Don’t send this to anyone” has entered the chat.',
@@ -84,13 +91,6 @@ function voiceLine(count){
 }
 if(d.voice) add('Mic check',pink,lime,d.voice,d.voice===1?'voice note sent.':'voice notes sent.',
   voiceLine(d.voice),microphone());
-if(d.shares&&year!=='2026') add('The delivery service',pink,lime,d.shares,noun(d.shares,'share')+' sent in the DMs.',
-  'Your love language is “this reminded me of you.”',
-  `<g class="float">${loop(6,i=>`<path d="M45 222L555 66 351 542 254 316Z M254 316 555 66" transform="translate(${-i*8} ${i*11}) scale(.96)" stroke="${ink}" stroke-width="6" fill="${i===5?lime:cream}"/>`)}</g>${star(128,108,1)}${star(470,427,1,cream)}`);
-if(d.shares&&year==='2026') add('The AI boom',blue,lime,'$0',
-  'in venture funding.',
-  d.shares<10?`You shared ${num(d.shares)} ${noun(d.shares,'post')} by DM. Your recommendation engine is still in private beta.`:
-  `You made ${num(d.shares)} recommendations by DM. Silicon Valley calls that an AI startup. ${d.shares>=100?'Your friends call it “please, it’s 2 AM.”':'You call it sending memes.'}`,robot());
 if(d.stories) add('The director’s cut',lime,blue,d.stories,noun(d.stories,'story','stories')+' published.',
   `You dropped ${d.storyPeak[1]} on ${date(d.storyPeak[0])}. ${d.posts?'Meanwhile, the grid got '+num(d.posts)+(d.posts===1?' post. ':' posts. '):''}Exclusively in cinemas for 24 hours.`,
   `<g class="float">${loop(5,i=>`<g transform="rotate(${i*9-22} 300 420)"><rect x="141" y="82" width="318" height="437" rx="46" stroke="${ink}" stroke-width="6" fill="${[pink,cream,orange,ink,blue][i]}"/>${i===4?circle(300,300,121,lime)+face+loop(8,j=>`<rect x="${168+j*34}" y="119" width="30" height="5" fill="white"/>`):''}</g>`)}</g>${star(523,378,1)}`);
@@ -139,7 +139,7 @@ function finale(page){
     </div></article>`;
 }
 
-const main=$('main'), menu=$('dialog'), auto=$('#auto');
+const main=$('main'), auto=$('#auto');
 let reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function setMotion(on){
   reduced=!on;
@@ -224,14 +224,12 @@ function show(n){
   $('#prev').disabled=!index;
   $('#next').setAttribute('aria-label',last?'Back to cover':'Next chapter');
   $('#count').textContent=String(index+1).padStart(2,'0')+' / '+pages.length;
-  for(const parent of [$('nav'),$('#list')]){
-    [...parent.children].forEach((b,i)=>{
-      b.classList.toggle('done',i<index);
-      b.classList.toggle('timing',i===index&&playing);
-      if(i===index)b.setAttribute('aria-current','step');
-      else b.removeAttribute('aria-current');
-    });
-  }
+  [...$('nav').children].forEach((b,i)=>{
+    b.classList.toggle('done',i<index);
+    b.classList.toggle('timing',i===index&&playing);
+    if(i===index)b.setAttribute('aria-current','step');
+    else b.removeAttribute('aria-current');
+  });
   directScene(p,!old);
   stageScene(p,previous);
   if(main.dataset.sent!=='true')moveRanks(previous,index);
@@ -272,15 +270,12 @@ function dmSwitch(){
   $('.copy').append(controls);
 }
 pages.forEach((p,i)=>{
-  for(const parent of [$('nav'),$('#list')]){
-    const b=document.createElement('button');
-    if(parent.id)b.textContent=String(i+1).padStart(2,'0')+'  /  '+p.title;
-    b.setAttribute('aria-label',p.title);
-    b.onclick=()=>{menu.close();play(false);show(i)};
-    parent.append(b);
-  }
+  const b=document.createElement('button');
+  b.setAttribute('aria-label',p.title);
+  b.title=p.title;
+  b.onclick=()=>{play(false);show(i)};
+  $('nav').append(b);
 });
-$('#menu').onclick=()=>{play(false);menu.showModal()};
 $('#prev').onclick=()=>show(Math.max(0,index-1));
 $('#next').onclick=()=>show(index+1);
 auto.onclick=()=>{
