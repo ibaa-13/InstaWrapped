@@ -1,9 +1,11 @@
-"""Reduce export records to anonymous statistics before rendering."""
+"""Reduce export records to statistics before rendering."""
 from collections import Counter
 from datetime import datetime, timedelta
 import json
 from pathlib import Path
 import re
+
+from .music import clean, metadata, mix
 
 
 SOURCES = {
@@ -16,6 +18,8 @@ SOURCES = {
 def records(data):
     if isinstance(data, list):
         return data
+    if not isinstance(data, dict):
+        return []
     if "creation_timestamp" in data or "timestamp" in data:
         return [data]
     return next((v for v in data.values() if isinstance(v, list)), [])
@@ -23,9 +27,14 @@ def records(data):
 
 def timestamp(row):
     mapped = row.get("string_map_data", {}).values()
-    return row.get("timestamp") or row.get("creation_timestamp") or next(
+    raw = row.get("timestamp") or row.get("creation_timestamp") or next(
         (v["timestamp"] for v in [*mapped, *row.get("string_list_data", [])]
-         if v.get("timestamp")), None)
+         if isinstance(v, dict) and v.get("timestamp")), None)
+    try:
+        value = int(raw)
+        return value // 1000 if value > 100_000_000_000 else value
+    except (ValueError, TypeError):
+        return None
 
 
 def longest(days):
@@ -45,7 +54,9 @@ def emoji_counts(text):
         r"[\U0001F300-\U0001F3FA\U0001F400-\U0001FAFF\u2600-\u27BF]", text))
 
 
-def analyze(folder):
+def analyze(folder, *, names=False, story_audio=False):
+    people, candidates = {}, []
+    genres, songs = Counter(), Counter()
     events = {key: [] for key in SOURCES.values()}
     participants, chats = Counter(), {}
     for path in sorted(Path(folder).rglob("*.json")):
@@ -54,18 +65,34 @@ def analyze(folder):
             continue
         data = json.loads(path.read_bytes())
         if name == "message":
+            if not isinstance(data, dict):
+                continue
             if path.parent not in chats:
-                participants.update({p["name"] for p in data.get("participants", [])})
+                people[path.parent] = {p["name"] for p in data.get("participants", [])
+                                       if isinstance(p, dict) and p.get("name")}
+                participants.update(people[path.parent])
             chats.setdefault(path.parent, []).extend(data.get("messages", []))
             continue
         for row in records(data):
+            if not isinstance(row, dict):
+                continue
             # Some exports also include a separate metadata record for a carousel.
             if name == "posts" and not row.get("media"):
                 continue
             if stamp := timestamp(row):
                 events[SOURCES[name]].append(datetime.fromtimestamp(stamp))
+                if name == "stories":
+                    tags, titles = metadata(row)
+                    genres.update(tags)
+                    songs.update(titles)
+                    if story_audio and (tags or titles) and isinstance(row.get("uri"), str):
+                        label = titles[0] if titles else max(tags, key=len).removesuffix(" Music")
+                        candidates.append((row["uri"], stamp, set(tags + titles), label))
 
     stats = {key: len(values) for key, values in events.items()}
+    stats.update(genres=genres.most_common(5), songs=songs.most_common(5))
+    if candidates:
+        stats.update(mix(folder, candidates))
     for key in ("ads", "videos"):
         dates = events.pop(key)
         if dates:
@@ -77,7 +104,11 @@ def analyze(folder):
     outgoing, all_messages, sizes = [], [], []
     emojis = Counter()
     shares = voice = laughs = longest_laugh = 0
-    for messages in chats.values():
+    sent_to, shared_to = Counter(), Counter()
+    for thread, messages in chats.items():
+        other = people[thread] - {owner}
+        direct = owner in people[thread] and len(other) == 1
+        messages = [m for m in messages if isinstance(m, dict) and m.get("timestamp_ms")]
         sizes.append(len(messages))
         for msg in messages:
             dt = datetime.fromtimestamp(msg["timestamp_ms"] / 1000)
@@ -85,7 +116,12 @@ def analyze(folder):
             if not owner or msg.get("sender_name") != owner:
                 continue
             outgoing.append(dt)
-            shares += "share" in msg
+            shared = isinstance(msg.get("share"), dict)
+            shares += shared
+            if direct:
+                sent_to[thread] += 1
+                if shared:
+                    shared_to[thread] += 1
             voice += len(msg.get("audio_files", []))
             if "share" not in msg:
                 emojis.update(emoji_counts(msg.get("content") or ""))
@@ -93,6 +129,11 @@ def analyze(folder):
                 if runs:
                     laughs += 1
                     longest_laugh = max(longest_laugh, max(map(len, runs)))
+    def ranking(counts):
+        return [[clean(next(iter(people[key] - {owner}))) if names else f"Chat {i}", count]
+                for i, (key, count) in enumerate(counts.most_common(5), 1)]
+
+    stats.update(sentTo=ranking(sent_to), sharedTo=ranking(shared_to), named=names)
     stats.update(emojis=emojis.most_common(3), messages=len(all_messages), sent=len(outgoing), threads=len(chats),
                  shares=shares, voice=voice, laughs=laughs, laughLength=longest_laugh,
                  topChats=sorted(sizes, reverse=True)[:5])
@@ -108,6 +149,9 @@ def analyze(folder):
     stats.update(start=min(timeline).date().isoformat(), end=max(timeline).date().isoformat(),
                  days=len(days), streak=longest(days), actions=len(activity),
                  hours=[0]*24, night=0)
+    first = min(days, default=None)
+    stats["calendar"] = [days.get(first + timedelta(days=i), 0)
+                         for i in range((max(days) - min(days)).days + 1)] if days else []
     for dt in activity:
         stats["hours"][dt.hour] += 1
         stats["night"] += dt.hour < 5

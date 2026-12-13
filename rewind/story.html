@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:">
 <title>Insta Wrapped • Rewind</title>
 <style>{{css}}</style>
 </head>
@@ -12,6 +12,8 @@
 <div class="brand"><svg viewBox="0 0 48 30" aria-hidden="true"><path d="M0 15 21 0v13L40 0v30L21 17v13Z" fill="currentColor"/></svg>REWIND</div>
 <div class="controls">
 <button id="sound" aria-label="Toggle soundtrack" aria-pressed="false"><i></i><i></i><i></i><i></i><i></i><span>Sound off</span></button>
+<button id="music" class="circle" aria-label="Choose music" title="Choose music">♫</button>
+<button id="save" class="circle" aria-label="Save Instagram Story" title="Save Story · 1080 × 1920"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v13m-6-6 6 6 6-6M3 15v6h18v-6"/></svg></button>
 <button id="menu" class="circle" aria-label="All chapters"><svg viewBox="0 0 22 22" fill="currentColor"><path d="M2 2h7v7H2zm11 0h7v7h-7zM2 13h7v7H2zm11 0h7v7h-7z"/></svg></button>
 </div>
 </header>
@@ -24,6 +26,11 @@
 <button class="circle" id="next" aria-label="Next chapter">→</button>
 </footer>
 <dialog aria-label="Chapters"><form method="dialog"><strong>Chapters</strong><button class="circle" aria-label="Close">×</button></form><div id="list"></div></dialog>
+<dialog id="player" aria-label="Soundtrack"><form method="dialog"><strong>Soundtrack</strong><button class="circle" aria-label="Close">×</button></form><p id="explain"></p><div id="tracks"></div><label class="file">＋ Choose a local song<input type="file" accept="audio/*" id="local"></label><output id="status"></output></dialog>
+<div role="status" id="notice"></div>
 <script id="data" type="application/json">{{data}}</script>
+<script>{{art}}</script>
 <script>{{js}}</script>
+<script>{{player}}</script>
+<script>{{export}}</script>
 </body></html>

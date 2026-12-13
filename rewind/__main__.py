@@ -9,8 +9,9 @@ from .stats import analyze
 def render(stats):
     here = Path(__file__).parent
     page = (here / "story.html").read_text("utf8")
-    for ext in ("css", "js"):
-        page = page.replace("{{" + ext + "}}", (here / f"story.{ext}").read_text("utf8"))
+    for ext in ("css", "js", "art", "export", "player"):
+        path = here / (f"{ext}.js" if ext in ("art", "export", "player") else f"story.{ext}")
+        page = page.replace("{{" + ext + "}}", path.read_text("utf8"))
     return page.replace("{{data}}", json.dumps(stats).replace("<", "\\u003c"))
 
 
@@ -18,9 +19,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path, nargs="?", default=Path("last year data"))
     parser.add_argument("--no-open", action="store_true")
+    parser.add_argument("--names", action="store_true", help="Include top DM display names")
+    parser.add_argument("--story-audio", action="store_true",
+                        help="Match music-tagged stories locally with FFmpeg and NumPy")
     args = parser.parse_args()
     try:
-        page = render(analyze(args.folder))
+        stats = analyze(args.folder, names=args.names, story_audio=args.story_audio)
+        if args.story_audio and not stats.get("tracks"):
+            print("No tagged audio available. Using the built-in soundtrack.")
+        page = render(stats)
         target = Path("output/index.html").resolve()
         target.parent.mkdir(exist_ok=True)
         target.write_text(page, encoding="utf8")

@@ -1,0 +1,75 @@
+// Chart geometry is shared by the animated player and the printable SVG.
+function escapeText(value) {
+  return String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+}
+function ribbon(color) {
+  return `<g class="drift">${loop(13,i=>`<ellipse cx="300" cy="300" rx="284" ry="116"
+    transform="rotate(${i*9-55} 300 300)" fill="none" stroke="${color}" stroke-width="2.5"/>`)}</g>`;
+}
+function podium(rows, accent, music=false) {
+  const gap=Math.min(109,510/rows.length);
+  return ribbon(cream)+rows.map(([name,n,dates],i)=>{
+    const y=300+(i-(rows.length-1)/2)*gap, h=gap-10;
+    const w=404*n/rows[0][1];
+    const words=Array.from(name);
+    const text=words.length>25?words.slice(0,24).join('')+'…':name;
+    const size=Math.min(33,490/Math.max(1,Array.from(text).length));
+    const details=dates?.slice(0,3).map(s=>date(s).replace(/, [0-9]+$/,'')).join('   /   ');
+    return `<g ${dates?'data-track="'+i+'" tabindex="0" role="button" aria-label="Play clip '+(i+1)+'"':''} transform="translate(300 ${y}) rotate(${i%2?1:-1})">
+      <g class="row" style="animation-delay:${.12*i}s">
+      <rect x="-268" y="${-h/2+6}" width="544" height="${h}" rx="23" fill="${ink}"/>
+      <rect x="-274" y="${-h/2}" width="544" height="${h}" rx="23" fill="${i?cream:accent}" stroke="${ink}" stroke-width="4"/>
+      ${circle(-225,0,28)}${label(music?'♪':i+1,-225,10,30,cream)}
+      <text x="-181" y="${dates?0:4}" font-size="${size}" font-weight="900" letter-spacing="-1">${escapeText(text)}</text>
+      <text x="245" y="5" text-anchor="end" font-size="29" font-weight="900">${num(n)}${music?'×':''}</text>
+      ${details?`<text x="-179" y="25" font-size="19" font-weight="700">${details}</text>`:`<rect x="-178" y="17" width="404" height="7" rx="4" fill="${ink}" opacity=".13"/>
+      <rect class="meter" style="animation-delay:${.22+i*.12}s" x="-178" y="17" width="${w}" height="7" rx="4" fill="${ink}"/>`}
+      </g></g>`;
+  }).join('')+star(548,21,.46)+star(41,573,.5,cream);
+}
+function dial(values, color) {
+  const max=Math.max(...values);
+  return `${circle(300,300,267)}${loop(120,i=>`<path d="M300 42v${i%5?6:13}" stroke="${cream}" stroke-width="2" transform="rotate(${i*3} 300 300)"/>`)}
+    ${loop(24,i=>`<g transform="rotate(${i*15} 300 300)">
+    <path class="hand" style="animation-delay:${i*.04}s" d="M300 191V${186-107*values[i]/max}"
+    stroke="${values[i]===max?color:i<6?blue:pink}" stroke-width="19" stroke-linecap="round"/>
+    ${i%3?'':`<g transform="rotate(${-i*15} 300 69)">${label(i,300,77,22,cream)}</g>`}</g>`)}
+    ${circle(300,300,83,cream)}<g class="orbit"><path d="M300 233v67l45 19" fill="none" stroke="${ink}" stroke-width="11" stroke-linecap="round"/></g>
+    ${circle(300,300,12,orange)}${star(504,97,1,cream)}${star(86,492,.88,color)}`;
+}
+function calendarArt(values){
+  const max=Math.max(...values);
+  const cols=20, rows=Math.ceil(values.length/cols);
+  return `<g transform="rotate(-6 300 300)">
+  <rect x="61" y="48" width="498" height="530" rx="34"/>
+  <rect x="48" y="36" width="498" height="530" rx="34" fill="${cream}" stroke="${ink}" stroke-width="5"/>
+  ${loop(8,i=>`<rect x="${88+i*57}" y="14" width="18" height="51" rx="9"/>`)}
+  ${label('DAILY ACTIVITY',298,117,42)}
+  ${loop(values.length,i=>{
+    const x=86+i%cols*22,y=139+Math.floor(i/cols)*(389/rows);
+    return `<rect class="dot" style="animation-delay:${(i%cols+Math.floor(i/cols))*.035}s" x="${x}" y="${y}" rx="5" width="18" height="${Math.min(18,350/rows)}" fill="${values[i]===max?orange:ink}" opacity="${values[i]?Math.min(1,.27+Math.sqrt(values[i]/max)):.06}"/>`;
+  })}</g><g transform="translate(183 175) scale(.73)"><g class="stamp">${burst(143,18,.83,pink)}${circle(300,300,109,lime)}${face}</g></g>`;
+}
+function cassette(){
+  return ribbon(ink)+`<g transform="rotate(-11 300 300)"><g class="float">
+    <rect x="49" y="152" width="520" height="335" rx="30" fill="${ink}"/>
+    <rect x="39" y="139" width="520" height="335" rx="30" fill="${orange}" stroke="${ink}" stroke-width="6"/>
+    <rect x="66" y="166" width="466" height="220" rx="18" fill="${cream}" stroke="${ink}" stroke-width="5"/>
+    ${label('STORY MIX    /    '+year,300,218,34)}
+    <rect x="92" y="236" width="415" height="128" rx="64"/>
+    ${[161,439].map(x=>`<g transform="translate(${x} 300)"><g class="orbit">${circle(0,0,49,cream)}${circle(0,0,22)}${loop(8,i=>`<rect x="-6" y="-40" width="12" height="12" transform="rotate(${i*45})"/>`)}</g></g>`).join('')}
+    ${loop(15,i=>`<rect class="wave" style="animation-delay:-${i*.19}s" x="${230+i*9.5}" y="273" width="6" height="54" rx="3" fill="${lime}"/>`)}
+    <path d="M120 472l32-65h296l32 65Z"/>${circle(192,443,12,cream)}${circle(407,443,12,cream)}
+    </g></g>${star(487,91,1.1,cream)}${star(85,526,.84)}`;
+}
+function chatArt(){
+  return ribbon(cream)+loop(3,i=>`<g transform="translate(${i%2?133:48} ${74+155*i}) rotate(${i%2?7:-7} 200 80)">
+    <g class="row" style="animation-delay:${i*.26}s"><path d="M60 0h290a60 60 0 0 1 60 60v33a60 60 0 0 1-60 60H104L41 193l8-41Q0 144 0 93V60A60 60 0 0 1 60 0Z" fill="${[lime,ink,pink][i]}" stroke="${ink}" stroke-width="6"/>
+    ${loop(3,j=>`<circle class="typing" style="animation-delay:-${j*.18}s" cx="${133+j*71}" cy="79" r="21" fill="${i===1?cream:ink}"/>`)}</g></g>`)+star(501,60,.8);
+}
+function trophy(){
+  return ribbon(cream)+`<g class="float"><path d="M158 134H58Q53 304 202 308M442 134H542Q547 304 398 308" fill="none" stroke="${ink}" stroke-width="30"/>
+  <path d="M278 345h44v112h-44zM168 448h264v78H168z"/>
+  <path d="M131 81H469Q461 373 300 373T131 81" fill="${lime}" stroke="${ink}" stroke-width="7"/>
+  <g transform="translate(0 -85)">${face}</g>${label('MVP',300,505,54,cream)}</g>${star(477,74,1,cream)}${star(124,388,.82)}`;
+}

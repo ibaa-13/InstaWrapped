@@ -16,7 +16,7 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python -m unittest discover -v
-      - run: node --check rewind/story.js && node --check tests/browser.cjs
+      - run: for file in rewind/*.js tests/browser.cjs; do node --check "$file" || exit 1; done
       - run: |
           for file in "last year data/a.json" output/index.html backup.zip .env; do
             git check-ignore -q "$file" || exit 1

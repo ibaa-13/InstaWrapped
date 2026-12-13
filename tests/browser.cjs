@@ -38,6 +38,49 @@ const path = require('node:path');
       await page.screenshot({path:'output/'+name+'.png'});
     }
     await preview('cover');
+    const results=await page.evaluate(async()=>{
+      const sizes=[];
+      for(let i=0;i<pages.length;i++){
+        show(i);
+        const image=await createImageBitmap(await storyPNG());
+        sizes.push([image.width,image.height]);
+        image.close();
+      }
+      show(0);
+      return sizes;
+    });
+    assert.ok(results.every(([w,h])=>w===1080&&h===1920));
+    const download=page.waitForEvent('download');
+    await page.click('#save');
+    const file=await download;
+    assert.ok(file.suggestedFilename().endsWith('.png'));
+    if(process.env.PREVIEW)await file.saveAs('output/story.png');
+    await page.click('#music');
+    await page.click('#tracks button:first-child');
+    await page.waitForFunction(()=>enabled&&(!tracks.length||audio.currentTime>0));
+    if(await page.evaluate(()=>tracks.length>0)){
+      await page.click('#tracks button:nth-child(2)');
+      await page.waitForFunction(()=>audio.loop&&audio.currentTime>0);
+    }
+    await page.keyboard.press('Escape');
+    await page.click('#sound');
+    if(await page.evaluate(()=>tracks.length>0&&!d.songs.length)){
+      await page.evaluate(()=>show(pages.findIndex(p=>p.title==='On repeat')));
+      await page.click('[data-track="0"]');
+      await page.waitForFunction(()=>audio.loop && enabled && audio.currentTime>0);
+      await page.click('#sound');
+      await page.evaluate(()=>show(0));
+    }
+    if(process.env.PREVIEW){
+      for(const title of ['The streak','On repeat','Rush hour','Gossip & Meme Partners']){
+        if(await page.evaluate(t=>pages.some(x=>x.title===t),title)){
+          await page.evaluate(t=>show(pages.findIndex(x=>x.title===t)),title);
+          await page.waitForTimeout(1000);
+          await preview(title);
+        }
+      }
+      await page.evaluate(()=>show(0));
+    }
     await page.click('#sound');
     await page.click('#sound');
     await page.click('.cta');

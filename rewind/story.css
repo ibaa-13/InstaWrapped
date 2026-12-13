@@ -34,7 +34,7 @@ p{font-size:clamp(18px,min(2.35vw,4vh),50px);line-height:1.03;letter-spacing:-.0
 small{display:block;font-weight:500;font-size:clamp(15px,min(1.47vw,2.65vh),30px);line-height:1.23;letter-spacing:-.025em;margin-top:1em;max-width:25em;text-wrap:pretty}
 .cta{background:var(--ink);color:var(--paper);font-weight:bold;border-radius:50px;gap:27px;padding:0 1.45em;height:3.25em;font-size:clamp(16px,1.4vw,26px);margin-top:2.3em;letter-spacing:-.03em}
 .cta b{font-size:1.45em;color:var(--accent)}
-.art{width:min(54vw,81vh);justify-self:center;animation:pop .78s cubic-bezier(.18,.82,.27,1.18);position:relative}
+.art{width:min(54vw,81vh);justify-self:center;animation:pop .88s cubic-bezier(.18,.82,.27,1.18);position:relative}
 .art svg{width:100%;display:block;overflow:visible}
 .spin,.orbit,.float,.blink,.bounce{transform-box:fill-box;transform-origin:center}
 .spin{animation:turn 20s linear infinite}
@@ -57,7 +57,7 @@ form{font-size:27px;letter-spacing:-.06em;margin-bottom:14px}
 #list button{width:100%;justify-content:start;font-size:18px;letter-spacing:-.03em;padding:10px 14px;border-radius:30px;font-weight:bold;gap:16px}
 #list button:hover,#list [aria-current]{background:var(--bg)}
 @keyframes enter{from{opacity:0;transform:translateY(50px)}}
-@keyframes pop{from{opacity:0;transform:scale(.5) rotate(-24deg)}}
+@keyframes pop{from{opacity:0;transform:translateX(32%) scale(.45) rotate(-32deg)}}
 @keyframes turn{to{transform:rotate(360deg)}}
 @keyframes bob{to{transform:translateY(-14px) rotate(5deg)}}
 @keyframes beat{to{transform:scale(.83)}}
@@ -94,3 +94,41 @@ small{font-size:13px}
 .choices{display:flex;gap:10px;margin-top:1em}
 .choices button{font: min(5vh,8vw) "Segoe UI Emoji",sans-serif;border:2px solid;border-radius:50%;width:1.85em;height:1.85em;background:var(--accent)}
 @media(max-aspect-ratio:9/10){.choices{justify-content:center}}
+
+.leaving{pointer-events:none;position:fixed;animation:exit .42s both;z-index:-1}
+@keyframes exit{to{opacity:0;transform:translate(-40%,20%) rotate(27deg) scale(.3)}}
+@keyframes fan{from{opacity:0;transform:translateX(160px) rotate(11deg) scale(.85)}}
+@keyframes drift{to{transform:rotate(360deg)}}
+@keyframes grow{from{transform:scaleX(0)}}
+@keyframes popdot{from{opacity:0;transform:scale(.1)}}
+@keyframes strike{from{opacity:0;transform:scale(2) rotate(45deg)}}
+@keyframes type{50%{transform:translateY(-22px)}}
+@keyframes wave{to{transform:scaleY(.15)}}
+@keyframes hand{from{stroke-dashoffset:130}}
+.row,.drift,.wave,.dot,.stamp,.meter,.typing{transform-box:fill-box;transform-origin:center}
+.row{animation:fan .75s cubic-bezier(.19,.94,.26,1.23) both}
+.meter{transform-origin:left;animation:grow 1s ease-out both}
+.drift{animation:drift 23s linear infinite}
+.dot{animation:popdot .42s both}
+.hand{stroke-dasharray:130;animation:hand .8s both}
+.wave{animation:wave .46s infinite alternate ease-in-out}
+.typing{animation:type 1.3s infinite}
+.stamp{animation:strike .46s 1.12s cubic-bezier(.2,1.7,.5,1) both}
+nav button{position:relative}
+nav .timing:after{content:"";position:absolute;inset:calc(50% - 3px) 2px;height:6px;background:var(--accent);border-radius:20px;transform-origin:left;animation:grow 8.5s linear both}
+#player p,#status{font-size:15px;font-weight:500;letter-spacing:0;line-height:1.35;max-width:none}
+#tracks{margin:12px 0}
+#tracks button,.file,.pick{font-weight:700;font-size:15px;text-align:left;justify-content:flex-start;padding:12px;border-radius:16px;width:100%;overflow-wrap:anywhere}
+#tracks button:hover,#tracks [aria-pressed=true]{background:var(--bg);transform:none}
+.file,.pick{display:block;cursor:pointer;background:var(--ink);color:var(--paper)}
+.pick{width:auto;padding:12px 22px;margin-top:18px}
+.file input{display:block;margin-top:8px;max-width:100%}
+#status{display:block;margin-top:12px}
+#notice:not(:empty){position:fixed;bottom:13%;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:14px 22px;border-radius:30px;white-space:nowrap;z-index:4}
+@media(max-aspect-ratio:9/10){.pick{margin:10px auto 0;padding:9px 14px;font-size:13px}}
+@media(max-width:550px){.controls{gap:5px}#sound{padding:0 9px}#sound span{display:none}.brand{font-size:18px}}
+@media(max-width:360px){.controls .circle,#sound{height:32px;min-width:32px}.controls{gap:3px}.brand{font-size:16px}}
+@media(prefers-reduced-motion:reduce){.leaving{display:none}}
+
+[data-track]{cursor:pointer}
+[data-track]:hover .row rect:nth-child(2),[data-track]:focus .row rect:nth-child(2){fill:#ff79ba}

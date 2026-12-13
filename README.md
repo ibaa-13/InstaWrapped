@@ -2,7 +2,7 @@
 
 Turn a year of Instagram activity into an animated, offline story. Find your busiest hour, guess your most-used emoji and see how many times “jaja” made it into your DMs.
 
-The generator runs on Python 3.10+ with **zero runtime dependencies**. The result is one self-contained HTML file with original SVG illustrations and an optional Web Audio soundtrack. No server, login, tracking or API key is required.
+The generator runs on Python 3.10+ with **zero required third-party dependencies**. The result is one self-contained HTML file with original SVG illustrations and an optional Web Audio soundtrack. No server, login, tracking or API key is required.
 
 ## Get the data
 
@@ -18,7 +18,7 @@ The generator runs on Python 3.10+ with **zero runtime dependencies**. The resul
 | Messages | Chat volume, outgoing shares, voice clips, laughs and the emoji quiz |
 | Ads and topics | A dated sample of video and ad views |
 
-At least one supported dated record is required. Unavailable chapters are skipped. To reproduce the full experience, select all the rows. Some exports include private attachments alongside JSON. The generator never opens those attachments.
+At least one supported dated record is required. Unavailable chapters are skipped. To reproduce the full experience, select all the rows. Some exports include private attachments alongside JSON. Only the optional story soundtrack reads media files.
 
 ## Run
 
@@ -40,6 +40,25 @@ Each run replaces `output/index.html`. Open that file directly in a modern brows
 
 **Play my year** starts the slideshow. Swipe, use the left and right arrow keys, or select a progress segment. The grid opens the chapter list. Use the play control to pause or resume and **Sound off** to enable music. Reduced motion follows your device settings and starts in manual mode.
 
+## Personalize your recap
+
+Use the download arrow to save the current chapter as a 1080 × 1920 PNG. It pauses playback and creates a portrait layout without controls. A PNG contains no animation or audio. Check names before posting.
+
+Open **♫** to choose music. A local song plays in the current tab only. To include the top display names and a portable soundtrack from the export, install FFmpeg with MP3 encoding support on your PATH, then run
+
+```sh
+python -m pip install ".[audio]"
+python run.py "last year data" --names --story-audio
+```
+
+Both flags are independent. Omit both for an anonymous report with the original synthesized soundtrack. Regenerating the report replaces any previous personalized version.
+
+- **DM regulars** ranks individual conversations by messages you sent. **Gossip & Meme Partners** counts outgoing messages with a share object. Group chats, incoming shares and pasted text links are excluded from these rankings. Share type and topic are unknown. Without names the labels are local to each ranking.
+- Explicit song titles or nested music titles are counted once per story when present. Story captions never serve as titles. Genres can overlap. Some exports provide genres only.
+- With `--story-audio`, the optional NumPy and FFmpeg pipeline compares the first 30 seconds of locally available music-tagged MP4/MOV stories of at least six seconds. It looks for aligned frequency patterns lasting at least five seconds among clips with a common tag. Different passages of a song can be missed, and similar clips may be grouped together. No audio is uploaded for identification.
+- The player includes up to eight matching groups, or a selection of single clips when none repeat. Each excerpt lasts up to 22 seconds and may include background voices. When titles are missing, the chart shows up to six clips with genre labels and dates. Tap a row to loop it. Clip matches cannot establish your most-used song across all stories.
+- Missing audio tools or media leave the built-in beat and local file picker available. For accurate attribution use one profile per export and preserve its original directory layout.
+
 ## How to read the numbers
 
 - The story uses the full input period. The cover shows the earliest and latest supported activity or message dates, with the ending year on the record. A rolling year can touch 366 calendar dates. Dates and hours use the computer's local time zone at generation.
@@ -51,7 +70,7 @@ Each run replaces `output/index.html`. Open that file directly in a modern brows
 
 ## Privacy and GitHub
 
-The generated page contains personal statistics. Keep it private. Names, raw conversations, links and media are excluded. The browser uses embedded assets and a restrictive content security policy.
+The generated page contains personal statistics. Keep it private. Raw conversations and source links are excluded. With the optional flags, the HTML contains display names and embedded sound clips. The browser uses embedded assets and a restrictive content security policy.
 
 Git ignores everything except explicitly reviewed source paths. Keep exports, generated pages, screenshots and credentials outside version control. Avoid force-adding files or uploading the working directory as a ZIP. Before publishing, run
 
@@ -65,7 +84,7 @@ The second command should print nothing. Ignore rules cannot protect files alrea
 
 ## Development
 
-`rewind/stats.py` reads JSON and computes aggregates. `rewind/__main__.py` builds the HTML from `story.html`, `story.css` and `story.js`. Regenerate the page after editing.
+`rewind/stats.py` reads JSON and computes aggregates. `rewind/__main__.py` builds the HTML from the HTML, CSS and JavaScript in `rewind/`. `music.py` handles audio matching, `art.js` draws charts, `player.js` handles playback and `export.js` creates portrait images. Regenerate the page after editing.
 
 ```sh
 python -m unittest discover -v

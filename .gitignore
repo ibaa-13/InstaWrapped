@@ -19,3 +19,7 @@
 !/.github/workflows/
 !/.github/workflows/tests.yml
 !/tests/browser.cjs
+!/rewind/music.py
+!/rewind/art.js
+!/rewind/export.js
+!/rewind/player.js

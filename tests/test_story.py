@@ -61,3 +61,26 @@ class StoryTests(unittest.TestCase):
         s = analyze(self.root)
         self.assertEqual((s["days"], s["ads"]), (0, 1))
 
+    def test_named_direct_chats_only(self):
+        for i, names in enumerate((["me", "friend"], ["me", "other"], ["me", "a", "b"])):
+            self.put(f"thread{i}/message_1.json", {
+                "participants": [{"name": name} for name in names],
+                "messages": [{"sender_name": sender, "timestamp_ms": self.stamp * 1000,
+                              "share": {"link": "private-address"}} for sender in names]})
+        s = analyze(self.root, names=True)
+        self.assertEqual(s["sentTo"], [["friend", 1], ["other", 1]])
+        self.assertEqual(s["sharedTo"], s["sentTo"])
+        self.assertNotIn("private-address", render(s))
+        self.assertEqual(analyze(self.root)["sentTo"][0][0], "Chat 1")
+
+    def test_track_fields_and_missing_audio(self):
+        self.put("stories.json", {"ig_stories": [
+            {"creation_timestamp": self.stamp, "title": "Private caption",
+             "media_metadata": {"video_metadata": {"music_genre": "Pop, Rock"}}},
+            {"creation_timestamp": self.stamp, "music": {"title": "Song A"}},
+            {"creation_timestamp": self.stamp, "track_title": "Song A"}]})
+        s = analyze(self.root, story_audio=True)
+        self.assertEqual(s["songs"], [("Song A", 2)])
+        self.assertEqual(s["genres"], [("Pop", 1), ("Rock", 1)])
+        self.assertNotIn("tracks", s)
+        self.assertNotIn("Private caption", render(s))

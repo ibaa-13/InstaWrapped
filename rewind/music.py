@@ -1,0 +1,123 @@
+"""Optional local mix of repeated musical story clips. No online recognition."""
+from collections import Counter
+from datetime import datetime
+import base64
+from pathlib import Path
+import shutil
+import subprocess
+
+
+def clean(text):
+    try:
+        return text.encode("latin1").decode("utf8")
+    except UnicodeError:
+        return text
+
+
+def metadata(row):
+    """Read explicit music fields only. A story title is usually a caption."""
+    genres, titles = set(), set()
+
+    def visit(item, musical=False):
+        if isinstance(item, list):
+            for child in item:
+                visit(child, musical)
+        if not isinstance(item, dict):
+            return
+        for key, value in item.items():
+            key = key.lower()
+            if isinstance(value, str) and value.strip():
+                if key in ("music_genre", "music_genres") or (musical and key == "genre"):
+                    genres.update(clean(g.strip()) for g in value.split(",") if g.strip())
+                if key in ("track_title", "song_title", "music_title", "song_name", "track_name") or (
+                        musical and key == "title"):
+                    titles.add(clean(value.strip())[:120])
+            visit(value, musical or key in ("song", "music", "track", "music_info",
+                                             "music_metadata", "music_asset_info", "music_sticker"))
+    visit(row)
+    return sorted(genres), sorted(titles)
+
+
+def decode(path, rate, seconds):
+    try:
+        result = subprocess.run([
+            "ffmpeg", "-v", "error", "-nostdin", "-protocol_whitelist", "file",
+            "-f", "mov", "-i", str(path), "-t", str(seconds), "-vn", "-ac", "1",
+            "-ar", str(rate), "-f", "s16le", "-"
+        ], capture_output=True, timeout=20)
+        return result.stdout if not result.returncode else b""
+    except (OSError, subprocess.TimeoutExpired):
+        return b""
+
+
+def signature(np, samples):
+    frames = np.lib.stride_tricks.sliding_window_view(samples, 1024)[::400]
+    fft = abs(np.fft.rfft(frames * np.hanning(1024)))[:, 10:410]
+    bands = np.log1p(fft.reshape(len(frames), 80, 5).mean(2))
+    bands -= bands.mean(0)
+    bands -= bands.mean(1, keepdims=True)
+    return (bands / (np.linalg.norm(bands, axis=1, keepdims=True) + .001)).astype("f")
+
+
+def similar(np, a, b):
+    # Find a common time offset, then check the entire overlap.
+    r, c = np.where(a[::4] @ b.T > .62)
+    for offset, votes in Counter(c - r * 4).most_common(1):
+        if votes < 15:
+            return False
+        x, y = a[max(0, -offset):], b[max(0, offset):]
+        n = min(len(x), len(y))
+        return n >= 100 and (x[:n] * y[:n]).sum(1).mean() > .72
+    return False
+
+
+def mix(folder, candidates):
+    try:
+        import numpy as np
+    except ImportError:
+        return {}
+    if not shutil.which("ffmpeg"):
+        return {}
+    root = Path(folder).resolve()
+    groups = []
+    seen = set()
+    for uri, stamp, tags, title in candidates:
+        path = (root / uri).resolve()
+        if (not path.is_relative_to(root) or path.suffix.lower() not in (".mp4", ".mov")
+                or path in seen or not path.is_file()):
+            continue
+        seen.add(path)
+        raw = np.frombuffer(decode(path, 8000, 30), "<i2")
+        if len(raw) < 48000:
+            continue
+        sig = signature(np, raw)
+        for group in groups:
+            if tags.intersection(group["tags"]) and similar(np, sig, group["sig"]):
+                group["dates"].append(stamp)
+                break
+        else:
+            groups.append(dict(sig=sig, path=path, dates=[stamp], tags=tags, title=title))
+
+    groups.sort(key=lambda g: (len(g["dates"]), len(g["sig"])), reverse=True)
+    rate = 32000
+    fade = np.linspace(0, 1, rate)
+    tracks = []
+    for group in groups[:8]:
+        if len(group["dates"]) < 2 and tracks and tracks[0]["count"] > 1:
+            break
+        part = np.frombuffer(decode(group["path"], rate, 22), "<i2").astype(float)
+        if len(part) < rate * 5:
+            continue
+        part *= 26000 / (abs(part).max() + 1)
+        part[:rate] *= fade
+        part[-rate:] *= fade[::-1]
+        encoded = subprocess.run([
+            "ffmpeg", "-v", "error", "-f", "s16le", "-ar", str(rate), "-ac", "1",
+            "-i", "-", "-b:a", "96k", "-f", "mp3", "-"
+        ], input=part.astype("<i2").tobytes(), capture_output=True)
+        if encoded.returncode or not encoded.stdout:
+            continue
+        dates = sorted(datetime.fromtimestamp(t).date().isoformat() for t in group["dates"])
+        tracks.append(dict(title=group["title"], dates=dates, count=len(dates),
+                           audio=base64.b64encode(encoded.stdout).decode("ascii")))
+    return {"tracks": tracks} if tracks else {}
