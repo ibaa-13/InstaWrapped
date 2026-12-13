@@ -1,6 +1,6 @@
 """Reduce export records to statistics before rendering."""
 from collections import Counter
-from datetime import datetime, timedelta
+from datetime import date as calendar_date, datetime, timedelta
 import json
 from pathlib import Path
 import re
@@ -37,12 +37,20 @@ def timestamp(row):
         return None
 
 
-def longest(days):
+def longest_span(days):
     run = best = 0
     for day in sorted(days):
         run = run + 1 if day - timedelta(days=1) in days else 1
-        best = max(best, run)
-    return best
+        if run > best:
+            best, end = run, day
+    if not best:
+        return None
+    return [best, (end - timedelta(days=best - 1)).isoformat(), end.isoformat()]
+
+
+def longest(days):
+    span = longest_span(days)
+    return span[0] if span else 0
 
 
 def emoji_counts(text):
@@ -55,7 +63,7 @@ def emoji_counts(text):
 
 
 def analyze(folder, *, names=False, story_audio=False):
-    people, candidates = {}, []
+    people, candidates, titles_by_thread = {}, [], {}
     genres, songs = Counter(), Counter()
     events = {key: [] for key in SOURCES.values()}
     participants, chats = Counter(), {}
@@ -68,6 +76,7 @@ def analyze(folder, *, names=False, story_audio=False):
             if not isinstance(data, dict):
                 continue
             if path.parent not in chats:
+                titles_by_thread[path.parent] = data.get("title") or "Group chat"
                 people[path.parent] = {p["name"] for p in data.get("participants", [])
                                        if isinstance(p, dict) and p.get("name")}
                 participants.update(people[path.parent])
@@ -104,12 +113,14 @@ def analyze(folder, *, names=False, story_audio=False):
     outgoing, all_messages, sizes = [], [], []
     emojis = Counter()
     shares = voice = laughs = longest_laugh = 0
-    sent_to, shared_to = Counter(), Counter()
+    sent_to, shared_to, combined = Counter(), Counter(), Counter()
     for thread, messages in chats.items():
         other = people[thread] - {owner}
         direct = owner in people[thread] and len(other) == 1
         messages = [m for m in messages if isinstance(m, dict) and m.get("timestamp_ms")]
         sizes.append(len(messages))
+        if messages:
+            combined[thread] = len(messages)
         for msg in messages:
             dt = datetime.fromtimestamp(msg["timestamp_ms"] / 1000)
             all_messages.append(dt)
@@ -129,10 +140,21 @@ def analyze(folder, *, names=False, story_audio=False):
                 if runs:
                     laughs += 1
                     longest_laugh = max(longest_laugh, max(map(len, runs)))
+
+    def display(key, i):
+        if not names or not owner:
+            return f"Chat {i}"
+        others = people[key] - {owner}
+        if owner in people[key] and len(others) == 1:
+            return clean(next(iter(others)))
+        return clean(str(titles_by_thread[key])) + " (group)"
+
     def ranking(counts):
-        return [[clean(next(iter(people[key] - {owner}))) if names else f"Chat {i}", count]
+        return [[display(key, i), count]
                 for i, (key, count) in enumerate(counts.most_common(5), 1)]
 
+    stats["combined"] = ranking(combined)
+    stats["posting"] = longest_span({dt.date() for key in ("stories", "posts") for dt in events[key]})
     stats.update(sentTo=ranking(sent_to), sharedTo=ranking(shared_to), named=names)
     stats.update(emojis=emojis.most_common(3), messages=len(all_messages), sent=len(outgoing), threads=len(chats),
                  shares=shares, voice=voice, laughs=laughs, laughLength=longest_laugh,
@@ -146,6 +168,9 @@ def analyze(folder, *, names=False, story_audio=False):
         else:
             raise ValueError("No supported dated records. Check the extracted JSON folder.")
     days = Counter(dt.date() for dt in activity)
+    first_date, last_date = min(timeline).date(), max(timeline).date()
+    stats["year"] = last_date.year
+    stats["wideRange"] = first_date < calendar_date(last_date.year - 1, 10, 1)
     stats.update(start=min(timeline).date().isoformat(), end=max(timeline).date().isoformat(),
                  days=len(days), streak=longest(days), actions=len(activity),
                  hours=[0]*24, night=0)

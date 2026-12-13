@@ -36,6 +36,7 @@ class StoryTests(unittest.TestCase):
         s = analyze(self.root)
         self.assertEqual((s["actions"], s["days"], s["streak"]), (6, 4, 3))
         self.assertEqual(s["start"], "2024-02-28")
+        self.assertEqual(s["posting"], [3, "2024-02-28", "2024-03-01"])
         self.assertEqual(s["videosRange"], ["2024-02-27"] * 2)
 
     def test_attribution_and_privacy(self):
@@ -70,6 +71,8 @@ class StoryTests(unittest.TestCase):
         s = analyze(self.root, names=True)
         self.assertEqual(s["sentTo"], [["friend", 1], ["other", 1]])
         self.assertEqual(s["sharedTo"], s["sentTo"])
+        self.assertEqual(s["combined"][0], ["Group chat (group)", 3])
+        self.assertIn(["friend", 2], s["combined"])
         self.assertNotIn("private-address", render(s))
         self.assertEqual(analyze(self.root)["sentTo"][0][0], "Chat 1")
 
@@ -84,3 +87,12 @@ class StoryTests(unittest.TestCase):
         self.assertEqual(s["genres"], [("Pop", 1), ("Rock", 1)])
         self.assertNotIn("tracks", s)
         self.assertNotIn("Private caption", render(s))
+
+    def test_year_grace_period(self):
+        for month, day, warning in [(10, 1, False), (9, 30, True), (12, 15, False)]:
+            self.put("stories.json", {"ig_stories": [
+                {"creation_timestamp": datetime(2029, month, day).timestamp()},
+                {"creation_timestamp": datetime(2030, 3, 5).timestamp()}]})
+            report = analyze(self.root)
+            self.assertEqual(report["year"], 2030)
+            self.assertEqual(report["wideRange"], warning)
