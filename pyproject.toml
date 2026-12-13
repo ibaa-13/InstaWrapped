@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "insta-rewind-local"
+version = "1.0.0"
+description = "A private animated recap of an Instagram JSON export"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+insta-rewind = "rewind.__main__:main"
+
+[tool.setuptools]
+packages = ["rewind"]
+
+[tool.setuptools.package-data]
+rewind = ["story.html", "story.css", "story.js"]

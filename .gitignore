@@ -1,0 +1,21 @@
+# Only reviewed source files belong in Git.
+*
+!/.gitignore
+!/README.md
+!/run.py
+!/requirements.txt
+!/pyproject.toml
+!/rewind/
+!/rewind/__init__.py
+!/rewind/__main__.py
+!/rewind/stats.py
+!/rewind/story.html
+!/rewind/story.css
+!/rewind/story.js
+!/tests/
+!/tests/test_story.py
+!/tests/__init__.py
+!/.github/
+!/.github/workflows/
+!/.github/workflows/tests.yml
+!/tests/browser.cjs

@@ -1,0 +1,96 @@
+*{box-sizing:border-box}
+:root{--ink:#141313;--paper:#fff9e9;--bg:#ff79ba;--accent:#d6fe46}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,Helvetica,sans-serif;height:100vh;height:100dvh;display:grid;grid-template-rows:auto 1fr auto;padding:0 4.6vw;transition:background .45s;overflow:hidden}
+body:after{content:"";position:fixed;inset:0;opacity:.095;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='170'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.83' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23000' filter='url(%23n)' d='M0 0h170v170H0z'/%3E%3C/svg%3E")}
+header,footer,.controls,.brand,button,form,nav{display:flex;align-items:center}
+header,footer,form{justify-content:space-between}
+header,footer{height:clamp(68px,12vh,126px);gap:10px;z-index:2}
+.brand{font-weight:1000;font-size:clamp(21px,2vw,35px);letter-spacing:-.08em;transform:skew(-8deg)}
+.brand svg{width:1.6em}
+.controls{gap:12px}
+button{cursor:pointer;justify-content:center;border:0;font:inherit;color:inherit;background:none;padding:0;transition:transform .2s,background .2s}
+button:hover:enabled{transform:scale(1.06)}
+button:active:enabled{transform:scale(.96)}
+button:focus-visible{outline:3px dashed currentColor;outline-offset:4px}
+.circle,#sound{border:2px solid;border-radius:50px;height:44px;min-width:44px;font-size:25px;font-weight:bold}
+.circle svg{width:20px}
+#sound{font-size:14px;padding:0 15px;gap:2px}
+#sound span{margin-left:7px}
+i{height:6px;width:2.5px;background:currentColor;border-radius:2px}
+i:nth-child(even){height:13px;animation-delay:-.22s!important}
+i:nth-child(3){height:18px}
+[aria-pressed=true] i{animation:beat .55s infinite alternate}
+main{position:relative;min-height:0;touch-action:pan-y}
+article{position:absolute;inset:0;display:grid;grid-template-columns:49% 51%;align-items:center}
+.copy{position:relative;z-index:1;padding-left:2vw;animation:enter .63s cubic-bezier(.19,1,.22,1)}
+.kicker,#count,.tag{font:bold clamp(12px,1vw,17px) 'Courier New',monospace;letter-spacing:.08em;text-transform:uppercase}
+.kicker{display:flex;align-items:center;gap:10px}
+.kicker:before{content:"";width:12px;height:12px;border-radius:100%;background:currentColor}
+h1,h2,p{margin:0}
+h1,h2{font-weight:1000;letter-spacing:-.052em;margin:.17em 0 .19em -.053em;line-height:.85;font-size:min(10.25vw,18vh);-webkit-text-stroke:.012em;transform:scaleX(.89);transform-origin:left}
+h1{font-size:min(10.2vw,18vh)}
+h2{font-size:min(10vw,17vh)}
+p{font-size:clamp(18px,min(2.35vw,4vh),50px);line-height:1.03;letter-spacing:-.055em;font-weight:800;max-width:18em;text-wrap:balance}
+small{display:block;font-weight:500;font-size:clamp(15px,min(1.47vw,2.65vh),30px);line-height:1.23;letter-spacing:-.025em;margin-top:1em;max-width:25em;text-wrap:pretty}
+.cta{background:var(--ink);color:var(--paper);font-weight:bold;border-radius:50px;gap:27px;padding:0 1.45em;height:3.25em;font-size:clamp(16px,1.4vw,26px);margin-top:2.3em;letter-spacing:-.03em}
+.cta b{font-size:1.45em;color:var(--accent)}
+.art{width:min(54vw,81vh);justify-self:center;animation:pop .78s cubic-bezier(.18,.82,.27,1.18);position:relative}
+.art svg{width:100%;display:block;overflow:visible}
+.spin,.orbit,.float,.blink,.bounce{transform-box:fill-box;transform-origin:center}
+.spin{animation:turn 20s linear infinite}
+.orbit{animation:turn 9s linear reverse infinite}
+.float{animation:bob 3.3s ease-in-out infinite alternate}
+.blink{animation:blink 4.2s infinite}
+.bounce{animation:beat 1.5s ease-in-out infinite alternate}
+#count{white-space:nowrap;letter-spacing:0;font-size:15px}
+nav{flex:1;gap:5px;margin:0 2vw 0 1vw}
+nav button{height:36px;flex:1}
+nav button:before{content:"";display:block;width:100%;height:5px;border-radius:20px;background:currentColor;opacity:.2}
+nav .done:before,nav button:hover:before{opacity:1}
+nav [aria-current]:before{height:10px;opacity:1}
+#auto{font-size:15px}
+#next{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+:disabled{opacity:.3;cursor:default}
+dialog{width:min(92vw,470px);max-height:85dvh;border:2px solid;border-radius:24px;background:var(--paper);padding:22px;color:inherit}
+dialog::backdrop{background:#1119}
+form{font-size:27px;letter-spacing:-.06em;margin-bottom:14px}
+#list button{width:100%;justify-content:start;font-size:18px;letter-spacing:-.03em;padding:10px 14px;border-radius:30px;font-weight:bold;gap:16px}
+#list button:hover,#list [aria-current]{background:var(--bg)}
+@keyframes enter{from{opacity:0;transform:translateY(50px)}}
+@keyframes pop{from{opacity:0;transform:scale(.5) rotate(-24deg)}}
+@keyframes turn{to{transform:rotate(360deg)}}
+@keyframes bob{to{transform:translateY(-14px) rotate(5deg)}}
+@keyframes beat{to{transform:scale(.83)}}
+@keyframes blink{0%,45%,49%,100%{transform:scaleY(1)}47%{transform:scaleY(.05)}}
+@keyframes rise{from{transform:scaleY(0)}}
+@media(max-aspect-ratio: 9/10){
+body{padding:0 5vw}
+header,footer{height:9dvh;gap:6px}
+.circle,#sound{height:37px;min-width:37px;border-width:1.7px}
+#sound{font-size:12px}
+article{grid-template-columns:100%;grid-template-rows:49% 51%;text-align:center}
+.copy{padding:0;align-self:center}
+.kicker{justify-content:center;font-size:11px}
+.kicker:before{width:8px;height:8px}
+h1,h2{transform-origin:center;margin:.17em 0;font-size:min(18vw,11dvh)}
+h2{font-size:min(18vw,10dvh)}
+p,small,.cta{margin-inline:auto}
+p{font-size:min(6vw,3.3dvh)}
+small{margin-top:.65em;font-size:min(4.3vw,2.25dvh)}
+.cta{margin-top:1.2em;height:2.85em;font-size:min(4.2vw,2.2dvh)}
+.art{width:min(92vw,43dvh)}
+#count{font-size:12px}
+nav{gap:3px}
+}
+@media(max-height:520px) and (orientation:landscape){
+header,footer{height:14vh}
+.circle,#sound{height:32px;min-width:32px}
+.cta{margin-top:1em;height:2.4em;font-size:14px}
+small{font-size:13px}
+.art{width:69vh}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.choices{display:flex;gap:10px;margin-top:1em}
+.choices button{font: min(5vh,8vw) "Segoe UI Emoji",sans-serif;border:2px solid;border-radius:50%;width:1.85em;height:1.85em;background:var(--accent)}
+@media(max-aspect-ratio:9/10){.choices{justify-content:center}}
