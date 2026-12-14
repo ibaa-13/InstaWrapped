@@ -37,6 +37,62 @@ function dial(values, color) {
     ${circle(300,300,83,cream)}<g class="orbit"><path d="M300 233v67l45 19" fill="none" stroke="${ink}" stroke-width="11" stroke-linecap="round"/></g>
     ${circle(300,300,12,orange)}${star(504,97,1,cream)}${star(86,492,.88,color)}`;
 }
+// Each transparent sector spans the full radius, even for an empty hour.
+function exploreHours(values){
+  const art=main.querySelector('.art'), svg=art.querySelector('svg');
+  const bars=svg.querySelectorAll('.hand');
+  art.removeAttribute('aria-hidden');
+  art.tabIndex=0;
+  art.setAttribute('role','slider');
+  art.setAttribute('aria-label','Actions by hour');
+  art.setAttribute('aria-valuemin','0');
+  art.setAttribute('aria-valuemax','23');
+  const peak=values.indexOf(Math.max(...values));
+  let current=-1;
+  const pad=h=>String(h).padStart(2,'0');
+  function describe(i){
+    art.setAttribute('aria-valuenow',i);
+    art.setAttribute('aria-valuetext',`${pad(i)}:00 to ${pad(i)}:59, ${num(values[i])} ${noun(values[i],'action')}`);
+  }
+  describe(peak);
+  svg.insertAdjacentHTML('beforeend',`<g class="hourReadout" pointer-events="none"></g>
+    ${loop(24,i=>`<path data-hour="${i}" transform="rotate(${15*i} 300 300)"
+      d="M265.3 36.3 A266 266 0 0 1 334.7 36.3 L312.4 205.8 A95 95 0 0 0 287.6 205.8Z"
+      fill="transparent" cursor="pointer"/>`)}`);
+  const readout=svg.querySelector('.hourReadout');
+  function select(i){
+    if(current===i)return;
+    current=i;
+    describe(i<0?peak:i);
+    bars.forEach((bar,k)=>{
+      bar.setAttribute('opacity',i<0||i===k?1:.45);
+      bar.setAttribute('stroke-width',i===k?25:19);
+    });
+    if(i<0){readout.replaceChildren();return}
+    if(playing)play(false);
+    const count=num(values[i]);
+    readout.innerHTML=circle(300,300,94,cream)+
+      label(pad(i)+':00–'+pad(i)+':59',300,266,24)+
+      label(count,300,321,Math.min(59,255/count.length))+
+      label(noun(values[i],'action'),300,351,24);
+    if(!reduced)animatePart(readout,[{opacity:.4},{opacity:1}],140);
+  }
+  svg.querySelectorAll('[data-hour]').forEach((sector,i)=>{
+    sector.onpointerenter=e=>{if(e.pointerType!=='touch')select(i)};
+    sector.onpointerleave=e=>{if(e.pointerType!=='touch')select(-1)};
+    sector.onclick=()=>select(i);
+  });
+  art.onfocus=()=>{if(art.matches(':focus-visible'))select(peak)};
+  art.onblur=()=>select(-1);
+  art.onkeydown=e=>{
+    if(e.key==='Escape')select(-1);
+    const step={ArrowUp:1,ArrowRight:1,ArrowLeft:-1,ArrowDown:-1}[e.key];
+    if(!step)return;
+    e.preventDefault();
+    e.stopPropagation();
+    select(((current<0?peak:current)+step+24)%24);
+  };
+}
 function calendarArt(values){
   const max=Math.max(...values);
   const cols=20, rows=Math.ceil(values.length/cols);

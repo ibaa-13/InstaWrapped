@@ -102,9 +102,12 @@ if(d.chatPeak && d.chatPeak[1]>=100) add('Inbox overload',pink,cream,d.chatPeak[
   'Sent and received in a single day. Somewhere, a group of three typing dots is asking for overtime.',chatArt());
 if(d.night>=100 && d.night>=d.actions*.15) add('After hours',blue,lime,d.night,
   'actions between midnight and 5 AM.','You and the moon were running the night shift. One of you was getting paid in sunlight.',moon());
-if(d.stories>30&&d.posts>0&&d.stories>d.posts*10) add('Your posting personality',orange,lime,'24h',
-  'The Disappearing Act.',
-  `${num(d.stories)} stories. ${num(d.posts)} grid ${d.posts===1?'post':'posts'}. You treat the feed like a museum and Stories like a group chat.`,trophy());
+if(d.stories>30&&d.posts>0&&d.stories>d.posts*10){
+  const share=100*d.stories/(d.stories+d.posts);
+  add('Your posting personality',orange,lime,share>=99.95?'>99.9%':share.toFixed(1)+'%',
+    'of your posts were Stories.',
+    `${num(d.stories)} Stories, ${num(d.posts)} feed ${noun(d.posts,'post')}. Your grid is a museum. Your Stories are the group chat.`,trophy());
+}
 function highlights(data){
   const entries=[
     [data.messages,'message'],[data.stories,'story','stories'],
@@ -129,7 +132,7 @@ function finale(page){
     <div class="art" aria-hidden="true"><svg viewBox="0 0 600 600" fill="${ink}">${page.art}</svg></div>
     ${sides[1]}<div class="finalActions">
       <button class="cta">Replay <b>↻</b></button>
-      <a href="https://${repository}" target="_blank" rel="noopener noreferrer">${repository} ↗</a>
+      <a href="https://${repository}" target="_blank" rel="noopener noreferrer"><strong>Make yours at</strong> ${repository} ↗</a>
     </div></article>`;
 }
 
@@ -206,6 +209,7 @@ function show(n){
     button.onclick=()=>$('#music').click();
     $('.copy').append(button);
   }
+  if(p.title==='Rush hour')exploreHours(d.hours);
   if(p.title==='In the DMs'&&d.sentTo.length)dmSwitch();
   if(index===quiz){
     const group=document.createElement('div');

@@ -101,6 +101,29 @@ const path = require('node:path');
       assert.equal(await page.locator('main .locator').getAttribute('visibility'),'visible');
       await page.evaluate(()=>show(0));
     }
+    const rush=page.locator('nav [aria-label="Rush hour"]');
+    if(await rush.count()){
+      await rush.click();
+      await page.locator('main [data-hour="0"]').tap();
+      assert.ok((await page.locator('main .hourReadout').textContent()).includes('00:00'));
+      await page.locator('main .art').focus();
+      await page.keyboard.press('ArrowLeft');
+      assert.equal(await page.locator('main .art').getAttribute('aria-valuenow'),'23');
+      await page.mouse.move(0,0);
+      for(let h=0;h<24;h++){
+        const box=await page.locator('main [data-hour="'+h+'"]').boundingBox();
+        await page.mouse.move(box.x+box.width/2,box.y+box.height/2);
+        assert.ok(await page.evaluate(i=>{
+          const text=main.querySelectorAll('.hourReadout text');
+          return text[0]?.textContent.startsWith(String(i).padStart(2,'0')+':00') &&
+            text[1]?.textContent===num(d.hours[i]);
+        },h),'Hour '+h);
+      }
+      await preview('rush');
+      await page.mouse.move(0,0);
+      assert.equal(await page.locator('main .hourReadout text').count(),0);
+      await page.evaluate(()=>show(0));
+    }
     await page.click('main .cta');
     await page.waitForFunction(()=>!reduced&&playing&&main.getAnimations({subtree:true}).length>0);
     await page.waitForTimeout(1500);
@@ -251,7 +274,7 @@ const path = require('node:path');
     await page.keyboard.press('Escape');
     await page.click('#sound');
     if(process.env.PREVIEW){
-      for(const title of ['The streak','Mic check','The AI boom','Your story soundtrack']){
+      for(const title of ['The streak','Mic check','The AI boom','Your story soundtrack','Your posting personality']){
         if(await page.evaluate(t=>pages.some(x=>x.title===t),title)){
           await page.evaluate(t=>show(pages.findIndex(x=>x.title===t)),title);
           await page.waitForTimeout(1000);

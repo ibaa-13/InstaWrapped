@@ -105,6 +105,8 @@ body.still *,body.still *::before,body.still *::after{animation:none!important;t
 .meter{transform-origin:left;animation:grow 1s ease-out both}
 .drift{animation:drift 23s linear infinite}
 .dot{animation:popdot .42s both}
+.art[role="slider"]{border-radius:50%}
+.art[role="slider"]:focus-visible{outline:3px dashed var(--ink);outline-offset:-2vw}
 .hand{stroke-dasharray:130;animation:hand .8s both}
 .wave{animation:wave .46s infinite alternate ease-in-out}
 .typing{animation:type 1.3s infinite}
@@ -187,6 +189,11 @@ h1 b{display:inline-block;font-weight:inherit;transform-origin:50% 95%;animation
 .finale .art{grid-area:2/2;width:min(48vw,46dvh)}
 .finalActions{grid-area:3/2;display:flex;align-items:center;justify-content:center;gap:clamp(12px,2vw,30px)}
 .finalActions a{color:var(--paper);font-size:clamp(13px,1.25vw,20px);font-weight:700;text-underline-offset:4px;white-space:nowrap}
+.finalActions a strong{color:var(--accent);display:block;font-size:.88em;letter-spacing:.03em}
+@media(min-width:760px) and (min-height:521px){
+  .brand:after{content:'★ GitHub ↗';font-size:12px;font-weight:800;letter-spacing:0;transform:skew(8deg);margin-left:12px;padding:5px 9px;border:1.5px solid;border-radius:20px}
+  .brand:hover:after{background:var(--accent);color:var(--ink)}
+}
 .finalActions a:hover,.finalActions a:focus-visible{color:var(--accent)}
 .finale .cta{margin:0;height:min(6dvh,52px);min-height:30px}
 .finale .cta b{color:inherit}
@@ -215,6 +222,8 @@ h1 b{display:inline-block;font-weight:inherit;transform-origin:50% 95%;animation
  .finale h2{font-size:min(8.45vw,6.6dvh)}
  .finale p{font-size:min(6.3vw,4.3dvh)}
  .finale .art{grid-area:2/1/3/3;width:min(74vw,36dvh)}
+ .finalActions a{font-size:min(3.25vw,15px)}
+ .finalActions a strong{display:inline}
  .finalActions{grid-area:4/1/5/3;flex-direction:column;gap:1dvh}
  .finale .cta{height:5dvh}
  .recap{grid-row:3;gap:1.4dvh}

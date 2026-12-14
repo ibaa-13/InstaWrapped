@@ -19,7 +19,7 @@ First, you’ll need to request and download your Instagram data in **JSON forma
 
 [Use an AI agent](#use-an-ai-agent) · [Manual setup](#manual-setup) · [Troubleshooting](#troubleshooting)
 
-![InstaWrapped opening screen with a pink background and a lime instant camera printing the year](docs/ready.png)
+![InstaWrapped opening screen with a pink background and a lime instant camera printing 2026](docs/ready.png)
 
 </div>
 
@@ -171,6 +171,7 @@ For example, `py -3 run.py --offline --names` on Windows uses names and avoids d
 - **Auto mix** changes clips every two or three chapters. Select a clip by date to loop it or choose an audio file on your device. A local file selection lasts for the current browser tab.
 - Use the arrows, swipe or select a progress segment to move. Hover over a progress segment to see the chapter name. The InstaWrapped logo opens the project on GitHub. The play button pauses or resumes the slideshow.
 - In **In the DMs**, switch between **All messages** and **Sent by you**.
+- In **Rush hour**, hover over a bar or tap it to see the exact count. You can also focus the clock with Tab and use the arrow keys.
 - After the plane lands, hover over a dot or tap it to see the nearby city and country code. Tap again to cycle through overlapping dots. You can also focus the map with Tab and use the up and down arrows. Exploring pauses the slideshow. Press Play to resume.
 - Your @username appears on the camera and the closing illustration when the export identifies a single account. These two images also show it when downloaded. Use `--no-username` to omit it. The `--names` option only controls chat rankings.
 - If Instagram included your profile picture, it appears in the camera lens and the closing dream bubble, including in the two downloaded images. InstaWrapped uses the newest available local profile photo, which may differ from your current picture. Use `--no-profile-photo` to keep the original illustrations.

@@ -213,7 +213,7 @@ function attachTilt(){
   function tick(){
     if(reduced){id=0;return}
     const svg=main.querySelector('.art svg');
-    if(svg.querySelector('.terrain')){id=0;return}
+    if(svg.querySelector('.terrain,.hand')){id=0;return}
     vx=(vx+.09*(tx-x))*.74;
     vy=(vy+.09*(ty-y))*.74;
     x+=vx;y+=vy;

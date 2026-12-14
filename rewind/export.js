@@ -37,9 +37,10 @@ async function storyPNG() {
   }
   function finish(caption,night=false){
     c.fillStyle=night?cream:ink;
-    text(caption,1668,29,700);
+    text(caption,1655,29,700);
+    text('MAKE YOUR OWN AT',1698,26,800);
     c.fillStyle=night?lime:ink;
-    text(repository,1725,41,800);
+    text(repository,1744,41,800);
     return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject()));
   }
   if(chapter===pages.length-1){
