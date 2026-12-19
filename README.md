@@ -33,34 +33,14 @@ An AI assistant may send chat content or tool output to its provider. If you wan
 Please create and open my InstaWrapped from start to finish on this computer.
 The public project is https://github.com/ibaa-13/InstaWrapped.
 
-1. Download the repository into a new local folder using Git or GitHub’s ZIP
-   download. If a local copy already exists, preserve its files and my work.
-   Check the README and the launcher before running anything.
-2. Find a working Python 3.10+ interpreter. If missing, install a supported
-   Python with pip using an official installer or the OS package manager.
-   Request any required permissions. Keep project packages local.
-3. Use the Instagram export path I provide. If I haven't provided one, ask
-   for its local location. If I don't have an export yet, guide me through
-   requesting one Instagram profile in JSON format with Media, Messages,
-   Likes, Saved, Comments and Story interactions. Let me handle sign-in and
-   resume when the download is ready. Never ask for passwords or codes.
-4. Prepare data/ in the project. Extract the ZIP parts safely or copy the
-   extracted export there. Keep the media and JSON folders together.
-   Preserve the originals, reject unsafe archive paths, avoid duplicates,
-   and never merge different profiles or overwrite earlier recaps.
-5. Run run.py with the Python interpreter you found. Keep rankings anonymous
-   unless I request --names. Story audio is enabled automatically. Allow
-   missing audio tools to install locally. If setup fails, diagnose it,
-   retry when possible, and still make the recap with --offline or
-   --no-story-audio if needed.
-6. Verify output/index.html exists, opens and plays. Check whether story
-   clips were embedded and tell me if the fallback was used. Open the
-   finished page in my browser and give me a clickable local file link.
+Use an existing checkout or download the public project into a new local
+folder outside cloud sync. Read AGENTS.md and follow its setup guide.
+Find or install Python, help me get a JSON export if needed, prepare data/,
+generate the recap, verify it and open it in my browser. Ask me for the
+local export path if needed. Preserve my originals and any existing recap.
 
-Keep the export and results in a local folder outside cloud sync.
-Run the generator locally. Verify it using local checks that return only
-pass/fail results. Do not send files, screenshots, message contents,
-personal statistics, audio or fingerprints to the chat or any external
+Keep personal data and results on this computer. Never put private files,
+messages, statistics, audio or screenshots in chat or send them to another
 service. Do not commit, push or publish anything.
 ```
 
