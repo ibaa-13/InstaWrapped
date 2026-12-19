@@ -24,7 +24,7 @@ i:nth-child(3){height:18px}
 main{position:relative;min-height:0;touch-action:pan-y}
 article{position:absolute;inset:0;display:grid;grid-template-columns:49% 51%;align-items:center}
 .copy{position:relative;z-index:1;padding-left:2vw}
-.kicker,#count,.tag{font:bold clamp(12px,1vw,17px) 'Courier New',monospace;letter-spacing:.08em;text-transform:uppercase}
+.kicker,#count{font:bold clamp(12px,1vw,17px) 'Courier New',monospace;letter-spacing:.08em;text-transform:uppercase}
 .kicker{display:flex;align-items:center;gap:10px}
 .kicker:before{content:"";width:12px;height:12px;border-radius:100%;background:currentColor}
 h1,h2,p{margin:0}
@@ -59,7 +59,6 @@ form{font-size:27px;letter-spacing:-.06em;margin-bottom:14px}
 @keyframes bob{to{transform:translateY(-14px) rotate(5deg)}}
 @keyframes beat{to{transform:scale(.83)}}
 @keyframes blink{0%,45%,49%,100%{transform:scaleY(1)}47%{transform:scaleY(.05)}}
-@keyframes rise{from{transform:scaleY(0)}}
 @media(max-aspect-ratio: 9/10){
 body{padding:0 5vw}
 header,footer{height:9dvh;gap:6px}
@@ -127,15 +126,13 @@ nav .timing:after{content:"";position:absolute;inset:calc(50% - 3px) 2px;height:
 @media(max-width:360px){.controls .circle,#sound{height:32px;min-width:32px}.controls{gap:3px}.brand{font-size:16px}}
 
 
-[data-track]{cursor:pointer}
-[data-track]:hover .row rect:nth-child(2),[data-track]:focus .row rect:nth-child(2){fill:#ff79ba}
 .outgoing{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:1}
 .outgoing article{position:absolute}
 h1 span{display:block;white-space:nowrap}
 h1 b{display:inline-block;font-weight:inherit;transform-origin:50% 95%;animation:letter .86s var(--delay) cubic-bezier(.22,.96,.22,1.09) backwards}
 @keyframes letter{0%{opacity:0;transform:translateY(85%) rotate(16deg) scaleY(.35)}60%{opacity:1;transform:translateY(-5%) rotate(-3deg) scaleY(1.06)}}
 .paper{position:absolute;top:50%;left:50%;width:1.4vmin;height:2.7vmin;pointer-events:none}
-.fire,.heartbeat,.heartbeat path,.ember,.wave{transform-box:fill-box;transform-origin:center}
+.fire,.heartbeat,.heartbeat path,.ember{transform-box:fill-box;transform-origin:center}
 .fire{transform-origin:bottom;animation:ignite 1.25s cubic-bezier(.2,1,.32,1.25) backwards, flicker 2.3s 1.25s ease-in-out infinite}
 .ember{animation:ember 2.8s infinite ease-out}
 @keyframes ignite{from{transform:scale(.4,.05) skewX(-14deg)}}
@@ -182,11 +179,11 @@ h1 b{display:inline-block;font-weight:inherit;transform-origin:50% 95%;animation
 .night #tracks [aria-pressed=true],.night #tracks button:hover{background:var(--accent)}
 .finale{grid-template-columns:22% 56% 22%;grid-template-rows:28% 59% 13%;text-align:center}
 .finale .copy{grid-area:1/2;padding:0;align-self:end}
-.finale .kicker{justify-content:center;color:var(--accent)}
+.finale .kicker{letter-spacing:.15em;justify-content:center;color:var(--accent)}
 .finale .kicker:before{display:none}
-.finale h2{transform:none;letter-spacing:-.075em;font-size:min(4.8vw,8dvh);margin:.25em auto .17em;white-space:nowrap}
+.finale h2{transform:none;letter-spacing:-.06em;font-size:min(4.58vw,7.5dvh);margin:.25em auto .17em;white-space:nowrap}
 .finale p{color:#ff94cb;margin:auto;font-size:min(3vw,5dvh)}
-.finale .art{grid-area:2/2;width:min(48vw,46dvh)}
+.finale .art{grid-area:2/2;width:min(42vw,43dvh)}
 .finalActions{grid-area:3/2;display:flex;align-items:center;justify-content:center;gap:clamp(12px,2vw,30px)}
 .finalActions a{color:var(--paper);font-size:clamp(13px,1.25vw,20px);font-weight:700;text-underline-offset:4px;white-space:nowrap}
 .finalActions a strong{color:var(--accent);display:block;font-size:.88em;letter-spacing:.03em}
@@ -201,8 +198,8 @@ h1 b{display:inline-block;font-weight:inherit;transform-origin:50% 95%;animation
 .side0{grid-column:1}.side1{grid-column:3}
 .stat{animation:land .8s calc(1.2s + var(--i)*.17s) cubic-bezier(.24,1.46,.36,1) backwards}
 .stat strong,.stat span{display:block}
-.stat strong{font-size:min(4.95vw,8dvh);letter-spacing:-.07em;font-weight:1000;color:var(--accent)}
-.stat span{font:bold clamp(11px,1.24vw,22px) 'Courier New',monospace;text-transform:uppercase;letter-spacing:.035em}
+.stat strong{letter-spacing:-.07em;font-weight:1000}
+.stat span{font:bold min(1.14vw,2.3dvh) 'Courier New',monospace;text-transform:uppercase;letter-spacing:.035em}
 .bed,.sleeper,.snore,.blanket,.dreamOrbit,.zzz,.sleepEyes{transform-box:fill-box;transform-origin:center}
 .bed{animation:driftOff 5s ease-in-out infinite}
 .sleeper{animation:tuck 1.4s .5s cubic-bezier(.25,1.4,.45,1) backwards}
@@ -219,17 +216,15 @@ h1 b{display:inline-block;font-weight:inherit;transform-origin:50% 95%;animation
 @media(max-aspect-ratio:9/10){
  .finale{grid-template-columns:1fr 1fr;grid-template-rows:19% 45% 24% 12%}
  .finale .copy{grid-area:1/1/2/3}
- .finale h2{font-size:min(8.45vw,6.6dvh)}
+ .finale h2{font-size:min(8vw,6dvh)}
  .finale p{font-size:min(6.3vw,4.3dvh)}
- .finale .art{grid-area:2/1/3/3;width:min(74vw,36dvh)}
+ .finale .art{grid-area:2/1/3/3;width:min(74vw,34dvh)}
  .finalActions a{font-size:min(3.25vw,15px)}
  .finalActions a strong{display:inline}
  .finalActions{grid-area:4/1/5/3;flex-direction:column;gap:1dvh}
  .finale .cta{height:5dvh}
  .recap{grid-row:3;gap:1.4dvh}
  .side1{grid-column:2}
- .stat strong{font-size:min(9vw,5.1dvh);line-height:1.03}
- .stat span{font-size:min(3.45vw,1.95dvh)}
 }
 .opening h1{font-size:min(13.2vw,21dvh);letter-spacing:-.088em;line-height:1.05;margin:.03em 0 .12em -.05em;transform:scaleX(.96)}
 .opening .tagline{font-size:clamp(20px,min(2.28vw,4vh),50px)}
@@ -253,12 +248,9 @@ h1 b{display:inline-block;font-weight:inherit;transform-origin:50% 95%;animation
 .still .glint{display:none}
 .finale .stat{width:96%;margin:auto;position:relative;padding:2.2dvh .4vw 2.5dvh;color:var(--ink);background:var(--card);border-radius:1.4vw;box-shadow:.42vw .5vw 0 var(--ink);border:3px solid var(--ink);rotate:var(--tilt)}
 .finale .stat strong{color:inherit;font-size:min(4.45vw,7.5dvh);line-height:1.07}
-.finale .stat span{font-size:min(1.14vw,2.3dvh);margin-top:.4em}
+.finale .stat span{margin-top:.4em}
 .finale .stat:before,.finale .stat:after{content:"";position:absolute;top:50%;width:6px;height:6px;border-radius:50%;background:var(--ink)}
 .finale .stat:before{left:3%}.finale .stat:after{right:3%}
-.finale .art{width:min(42vw,43dvh)}
-.finale h2{letter-spacing:-.06em;font-size:min(4.58vw,7.5dvh)}
-.finale .kicker{letter-spacing:.15em}
 @media(max-aspect-ratio:9/10){
   .opening h1{font-size:min(25vw,14.2dvh);transform-origin:center}
   .opening .tagline{font-size:min(5.6vw,3dvh)}
@@ -267,8 +259,6 @@ h1 b{display:inline-block;font-weight:inherit;transform-origin:50% 95%;animation
   .finale .stat strong{font-size:min(7vw,4.1dvh)}
   .finale .stat span{font-size:min(2.7vw,1.55dvh)}
   .finale .stat:before,.finale .stat:after{width:4px;height:4px}
-  .finale .art{width:min(74vw,34dvh)}
-  .finale h2{font-size:min(8vw,6dvh)}
 }
 
 .lensPhoto{transform-origin:300px 357px;animation:focusPhoto .85s 1.29s cubic-bezier(.2,.82,.24,1.18) backwards}

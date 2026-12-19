@@ -14,10 +14,11 @@ dependencies = []
 insta-rewind = "rewind.__main__:main"
 
 [tool.setuptools]
-packages = ["rewind"]
+packages = ["rewind", "rewind.analysis", "rewind.audio", "rewind.geography", "rewind.web"]
 
 [tool.setuptools.package-data]
-rewind = ["story.html", "story.css", "story.js", "art.js", "map.js", "world.json", "cities.tsv", "export.js", "player.js", "motion.js"]
+"rewind.web" = ["story.html", "story.css", "*.js"]
+"rewind.geography" = ["cities.tsv", "world.json"]
 
 [project.optional-dependencies]
 audio = ["numpy>=1.23,<3", "imageio-ffmpeg>=0.5,<1"]

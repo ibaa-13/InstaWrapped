@@ -4,9 +4,9 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from rewind.places import map_summary
-from rewind.stats import analyze, emoji_counts
-from rewind.__main__ import render
+from rewind.geography.places import map_summary
+from rewind.analysis.stats import analyze, emoji_counts
+from rewind.web import render
 
 
 class StoryTests(unittest.TestCase):
@@ -143,7 +143,7 @@ class StoryTests(unittest.TestCase):
         self.assertEqual(s["emojis"], [("😀", 2)])
         self.assertEqual(emoji_counts("😀".encode().decode("latin1")), {"😀": 1})
         page = render(s)
-        for forbidden in ("private-user", "classified", "alpha", "{{data}}", "{{js}}"):
+        for forbidden in ("private-user", "classified", "alpha", "{{data}}", "{{story.js}}"):
             self.assertNotIn(forbidden, page)
         self.assertNotIn("</script><img", render({"test": "</script><img"}))
 
@@ -215,7 +215,7 @@ class StoryTests(unittest.TestCase):
         previous = Path.cwd()
         try:
             os.chdir(self.root)
-            with patch("rewind.stats.mix", return_value={}) as mixer:
+            with patch("rewind.analysis.stats.mix", return_value={}) as mixer:
                 for options, install in (([], True), (["--offline"], False)):
                     with patch("sys.argv", ["run.py", "--no-open", *options]):
                         main()
@@ -235,8 +235,8 @@ class StoryTests(unittest.TestCase):
         self.put("stories.json", [{"creation_timestamp": self.stamp,
                                    "music_genre": "Pop", "uri": "story.mp4"}])
         (self.root / "story.mp4").touch()
-        with patch("rewind.audio_tools.importlib.util.find_spec", return_value=None), \
-                patch("rewind.audio_tools.install_wheels", side_effect=CalledProcessError(1, "pip")) as install:
+        with patch("rewind.audio.audio_tools.importlib.util.find_spec", return_value=None), \
+                patch("rewind.audio.audio_tools.install_wheels", side_effect=CalledProcessError(1, "pip")) as install:
             s = analyze(self.root, story_audio=True, auto_install=True)
             install.assert_called_once()
             self.assertEqual(s["stories"], 1)
@@ -250,6 +250,6 @@ class StoryTests(unittest.TestCase):
         from unittest.mock import patch
         self.put("stories.json", [{"creation_timestamp": self.stamp,
                                    "music_genre": "Pop", "uri": "missing.mp4"}])
-        with patch("rewind.music.resolve_audio") as resolver:
+        with patch("rewind.audio.music.resolve_audio") as resolver:
             analyze(self.root, story_audio=True, auto_install=True)
             resolver.assert_not_called()

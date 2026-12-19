@@ -73,8 +73,7 @@ async function storyPNG() {
     const value=index===quiz?$('h2').textContent:num(page.value);
     text(value,462,226);
     bottom=wrap($('main p').textContent,549,62,900);
-    const caption=page.title==='On repeat'?'Matching clips from my stories, by genre and date.':$('main small').textContent;
-    bottom=wrap(caption,bottom+66,39,500)+36;
+    bottom=wrap($('main small').textContent,bottom+66,39,500)+36;
   }
   if($('.choices')){text($('.choices').textContent,bottom+64,70);bottom+=84}
   await image.decode();

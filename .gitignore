@@ -6,13 +6,25 @@
 !/run.py
 !/requirements.txt
 !/pyproject.toml
+!/Start Rewind.cmd
+
 !/rewind/
 !/rewind/__init__.py
 !/rewind/__main__.py
-!/rewind/stats.py
-!/rewind/story.html
-!/rewind/story.css
-!/rewind/story.js
+!/rewind/analysis/
+!/rewind/analysis/*.py
+!/rewind/audio/
+!/rewind/audio/*.py
+!/rewind/geography/
+!/rewind/geography/*.py
+!/rewind/geography/world.json
+!/rewind/geography/cities.tsv
+!/rewind/web/
+!/rewind/web/__init__.py
+!/rewind/web/story.html
+!/rewind/web/story.css
+!/rewind/web/*.js
+
 !/tests/
 !/tests/test_story.py
 !/tests/__init__.py
@@ -20,18 +32,6 @@
 !/.github/workflows/
 !/.github/workflows/tests.yml
 !/tests/browser.cjs
-!/rewind/music.py
-!/rewind/media.py
-!/rewind/audio_tools.py
-!/rewind/art.js
-!/rewind/map.js
-!/rewind/world.json
-!/rewind/cities.tsv
-!/rewind/places.py
-!/rewind/export.js
-!/rewind/player.js
-!/rewind/motion.js
-!/Start Rewind.cmd
 
 # Reviewed screenshots from a synthetic fixture only.
 !/docs/

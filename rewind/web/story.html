@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:">
 <title>InstaWrapped</title>
-<style>{{css}}</style>
+<style>{{story.css}}</style>
 </head>
 <body>
 <canvas id="stage" aria-hidden="true"></canvas>
@@ -29,10 +29,10 @@
 <dialog id="player" aria-label="Soundtrack"><form method="dialog"><strong>Soundtrack</strong><button class="circle" aria-label="Close">×</button></form><p id="explain"></p><div id="tracks"></div><label class="file">＋ Choose a local song<input type="file" accept="audio/*" id="local"></label><output id="status"></output></dialog>
 <div role="status" id="notice"></div>
 <script id="data" type="application/json">{{data}}</script>
-<script>{{art}}</script>
-<script>{{map}}</script>
-<script>{{motion}}</script>
-<script>{{js}}</script>
-<script>{{player}}</script>
-<script>{{export}}</script>
+<script>{{art.js}}</script>
+<script>{{map.js}}</script>
+<script>{{motion.js}}</script>
+<script>{{story.js}}</script>
+<script>{{player.js}}</script>
+<script>{{export.js}}</script>
 </body></html>

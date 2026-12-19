@@ -18,6 +18,8 @@
 
 ## Maintain the project
 
+- `rewind/__main__.py` handles command-line options and output. `rewind/analysis/` reads exports and calculates statistics. `rewind/audio/` builds the soundtrack. `rewind/geography/` contains the offline catalogs and location matching. `rewind/web/` renders the single HTML file and contains all browser assets.
+
 - Keep the interface and documentation in English. Derive content from the supplied export. Handle missing optional sections and preserve offline playback.
-- Use synthetic fixtures for development and documentation. Run `python -m unittest discover -v` from the repository root. For browser changes, check the JavaScript with Node. With Playwright and Chromium available, run `node tests/browser.cjs` against a generated test report. Leave `PREVIEW` unset to avoid saving screenshots.
+- Use synthetic fixtures for development and documentation. Run `python -m unittest discover -v` from the repository root. For browser changes, run `node --check` on each file in `rewind/web/*.js` and on `tests/browser.cjs`. With Playwright and Chromium available, run `node tests/browser.cjs` against a generated test report. Leave `PREVIEW` unset to avoid saving screenshots.
 - For packaging changes, verify the installed command `insta-rewind` from outside the checkout. Review the staged file list and check that private paths remain ignored before any requested commit.

@@ -5,9 +5,9 @@ import json
 from pathlib import Path
 import re
 
-from .places import location, map_summary
-from .media import export_file, portrait
-from .music import clean, metadata, mix
+from ..audio.music import mix
+from ..geography.places import location, map_summary
+from .media import clean, export_file, metadata, portrait
 
 
 SOURCES = {
@@ -56,12 +56,8 @@ def longest(days):
 
 
 def emoji_counts(text):
-    try:
-        text = text.encode("latin1").decode("utf8")
-    except UnicodeError:
-        pass
     return Counter(re.findall(
-        r"[\U0001F300-\U0001F3FA\U0001F400-\U0001FAFF\u2600-\u27BF]", text))
+        r"[\U0001F300-\U0001F3FA\U0001F400-\U0001FAFF\u2600-\u27BF]", clean(text)))
 
 
 def profile_handles(data):
@@ -168,7 +164,7 @@ def analyze(folder, *, names=False, profile_photo=True, username=True,
     # Only attribute outgoing messages to a unique recurring participant.
     top = participants.most_common(2)
     owner = top[0][0] if top and top[0][1] > max(1, top[1][1] if len(top)>1 else 0) else None
-    outgoing, all_messages, sizes = [], [], []
+    outgoing, all_messages = [], []
     emojis = Counter()
     shares = voice = laughs = longest_laugh = 0
     sent_to, shared_to, combined = Counter(), Counter(), Counter()
@@ -176,7 +172,6 @@ def analyze(folder, *, names=False, profile_photo=True, username=True,
         other = people[thread] - {owner}
         direct = owner in people[thread] and len(other) == 1
         messages = [m for m in messages if isinstance(m, dict) and m.get("timestamp_ms")]
-        sizes.append(len(messages))
         if messages:
             combined[thread] = len(messages)
         for msg in messages:
@@ -215,8 +210,7 @@ def analyze(folder, *, names=False, profile_photo=True, username=True,
     stats["posting"] = longest_span({dt.date() for key in ("stories", "posts") for dt in events[key]})
     stats.update(sentTo=ranking(sent_to), sharedTo=ranking(shared_to), named=names)
     stats.update(emojis=emojis.most_common(3), messages=len(all_messages), sent=len(outgoing), threads=len(chats),
-                 shares=shares, voice=voice, laughs=laughs, laughLength=longest_laugh,
-                 topChats=sorted(sizes, reverse=True)[:5])
+                 shares=shares, voice=voice, laughs=laughs, laughLength=longest_laugh)
     activity = [dt for values in events.values() for dt in values] + outgoing
     timeline = activity + all_messages
     if not timeline:
@@ -234,8 +228,7 @@ def analyze(folder, *, names=False, profile_photo=True, username=True,
     for dt in activity:
         stats["hours"][dt.hour] += 1
         stats["night"] += dt.hour < 5
-    for key, values in (("peak", activity), ("storyPeak", events["stories"]),
-                        ("chatPeak", all_messages)):
+    for key, values in (("storyPeak", events["stories"]), ("chatPeak", all_messages)):
         if values:
             date, count = Counter(dt.date() for dt in values).most_common(1)[0]
             stats[key] = [date.isoformat(), count]

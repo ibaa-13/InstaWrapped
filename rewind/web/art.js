@@ -8,22 +8,21 @@ function ribbon(color) {
 }
 function podium(rows, accent, music=false) {
   const gap=Math.min(109,510/rows.length);
-  return ribbon(cream)+rows.map(([name,n,dates],i)=>{
+  return ribbon(cream)+rows.map(([name,n],i)=>{
     const y=300+(i-(rows.length-1)/2)*gap, h=gap-10;
     const w=404*n/rows[0][1];
     const words=Array.from(name);
     const text=words.length>25?words.slice(0,24).join('')+'…':name;
     const size=Math.min(33,490/Math.max(1,Array.from(text).length));
-    const details=dates?.slice(0,3).map(s=>date(s).replace(/, [0-9]+$/,'')).join('   /   ');
-    return `<g ${dates?'data-track="'+i+'" tabindex="0" role="button" aria-label="Play clip '+(i+1)+'"':''} transform="translate(300 ${y}) rotate(${i%2?1:-1})">
+    return `<g transform="translate(300 ${y}) rotate(${i%2?1:-1})">
       <g class="row" style="animation-delay:${.12*i}s">
       <rect x="-268" y="${-h/2+6}" width="544" height="${h}" rx="23" fill="${ink}"/>
       <rect x="-274" y="${-h/2}" width="544" height="${h}" rx="23" fill="${i?cream:accent}" stroke="${ink}" stroke-width="4"/>
       ${circle(-225,0,28)}${label(music?'♪':i+1,-225,10,30,cream)}
-      <text x="-181" y="${dates?0:4}" font-size="${size}" font-weight="900" letter-spacing="-1">${escapeText(text)}</text>
+      <text x="-181" y="4" font-size="${size}" font-weight="900" letter-spacing="-1">${escapeText(text)}</text>
       <text x="245" y="5" text-anchor="end" font-size="29" font-weight="900">${num(n)}${music?'×':''}</text>
-      ${details?`<text x="-179" y="25" font-size="19" font-weight="700">${details}</text>`:`<rect x="-178" y="17" width="404" height="7" rx="4" fill="${ink}" opacity=".13"/>
-      <rect class="meter" style="animation-delay:${.22+i*.12}s" x="-178" y="17" width="${w}" height="7" rx="4" fill="${ink}"/>`}
+      <rect x="-178" y="17" width="404" height="7" rx="4" fill="${ink}" opacity=".13"/>
+      <rect class="meter" style="animation-delay:${.22+i*.12}s" x="-178" y="17" width="${w}" height="7" rx="4" fill="${ink}"/>
       </g></g>`;
   }).join('')+star(548,21,.46)+star(41,573,.5,cream);
 }

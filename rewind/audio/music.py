@@ -8,37 +8,6 @@ import subprocess
 from .audio_tools import resolve_audio
 
 
-def clean(text):
-    try:
-        return text.encode("latin1").decode("utf8")
-    except UnicodeError:
-        return text
-
-
-def metadata(row):
-    """Read explicit music fields only. A story title is usually a caption."""
-    genres, titles = set(), set()
-
-    def visit(item, musical=False):
-        if isinstance(item, list):
-            for child in item:
-                visit(child, musical)
-        if not isinstance(item, dict):
-            return
-        for key, value in item.items():
-            key = key.lower()
-            if isinstance(value, str) and value.strip():
-                if key in ("music_genre", "music_genres") or (musical and key == "genre"):
-                    genres.update(clean(g.strip()) for g in value.split(",") if g.strip())
-                if key in ("track_title", "song_title", "music_title", "song_name", "track_name") or (
-                        musical and key == "title"):
-                    titles.add(clean(value.strip())[:120])
-            visit(value, musical or key in ("song", "music", "track", "music_info",
-                                             "music_metadata", "music_asset_info", "music_sticker"))
-    visit(row)
-    return sorted(genres), sorted(titles)
-
-
 def decode(ffmpeg, path, rate, seconds):
     try:
         result = subprocess.run([

@@ -195,7 +195,6 @@ function show(n){
     ${index?`<h2>${num(p.value)}</h2><p>${p.line}</p><small>${p.sub}</small>`:`<h1>${p.line}</h1><p class="tagline">${p.sub}</p>`}
     ${!index?`<button class="cta">${reduced?'Play with animations':'Play my year'} <b>→</b></button>`:''}</div>
     <div class="art" aria-hidden="true"><svg viewBox="0 0 600 600" fill="${ink}">
-    <defs><linearGradient id="shine"><stop stop-color="white" stop-opacity=".24"/><stop offset="1" stop-color="white" stop-opacity=".03"/></linearGradient></defs>
     ${p.art}</svg></div></article>`;
   const photo=main.querySelector('image.portrait');
   if(photo)photo.addEventListener('error',()=>{
